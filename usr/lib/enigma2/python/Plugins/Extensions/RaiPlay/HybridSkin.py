@@ -83,8 +83,9 @@ class HybridSkin(object):
     def scale_xml(self, xml):
         if self.scale != 1.0:
             xml = _ATTR_RE.sub(
-                lambda m: '%s="%s"' % (m.group(1), self._scale_numbers(m.group(2))),
-                xml)
+                lambda m: '%s="%s"' %
+                (m.group(1), self._scale_numbers(
+                    m.group(2))), xml)
             xml = _FONT_RE.sub(
                 lambda m: '%s="%s;%d"' % (m.group(1), m.group(2),
                                           max(12, self.px(int(m.group(3))))),

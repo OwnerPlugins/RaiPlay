@@ -473,7 +473,8 @@ class RaiPlayDownloadManager:
         try:
             print(f"[DOWNLOAD] Starting download: {item['title']}")
             if not item.get('resolved', True):
-                item['url'] = self._resolve_late(item.get('original_url') or item['url'])
+                item['url'] = self._resolve_late(
+                    item.get('original_url') or item['url'])
                 item['resolved'] = True
                 self.save_downloads()
             final_url = item['url']
@@ -973,9 +974,13 @@ class RaiPlayDownloadManager:
         try:
             if url.startswith("/"):
                 url = "https://www.raiplay.it" + url
-            r = requests.get(url, headers={"User-Agent": USER_AGENT,
-                                           "Referer": "https://www.raiplay.it/"},
-                             timeout=15, verify=False)
+            r = requests.get(
+                url,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Referer": "https://www.raiplay.it/"},
+                timeout=15,
+                verify=False)
             r.raise_for_status()
             data = r.json()
             video = data.get("video") or {}

@@ -191,9 +191,13 @@ def fetch_poster(url, token, callback):
         try:
             if not exists(POSTER_CACHE):
                 makedirs(POSTER_CACHE)
-            r = requests.get(url, headers={"User-Agent": USER_AGENT,
-                                           "Referer": "https://www.raiplay.it/"},
-                             timeout=8, verify=False)
+            r = requests.get(
+                url,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Referer": "https://www.raiplay.it/"},
+                timeout=8,
+                verify=False)
             r.raise_for_status()
             if r.content and len(r.content) > 200:
                 tmp = "{}.{}.part".format(path, threading.get_ident())
@@ -450,7 +454,11 @@ def extract_real_video_url(page_url):
             "User-Agent": USER_AGENT,
             "Referer": "https://www.raiplay.it/"
         }
-        response = requests.get(page_url, headers=headers, timeout=10, stream=True)
+        response = requests.get(
+            page_url,
+            headers=headers,
+            timeout=10,
+            stream=True)
         response.raise_for_status()
         ctype = response.headers.get('Content-Type', '')
         if not ("json" in ctype or "html" in ctype or "text" in ctype):
@@ -578,8 +586,15 @@ def RaiPlaySetListEntry(name, mark=None):
     h = SKIN.px(LIST_ITEM_HEIGHT)
     ico = SKIN.px(30)
     kind = "bullet" if mark is None else ("check_on" if mark else "check_off")
-    res.append(MultiContentEntryPixmapAlphaTest(
-        pos=(SKIN.px(14), (h - ico) // 2), size=(ico, ico), png=_list_pixmap(kind)))
+    res.append(
+        MultiContentEntryPixmapAlphaTest(
+            pos=(
+                SKIN.px(14),
+                (h - ico) // 2),
+            size=(
+                ico,
+                ico),
+            png=_list_pixmap(kind)))
     res.append(MultiContentEntryText(
         pos=(SKIN.px(60), 0),
         size=(SKIN.px(LIST_WIDTH - 76), h),
@@ -616,9 +631,11 @@ class RaiPlaySettings(ConfigListScreen, Screen):
         self["btn_red"] = Label(_("Cancel"))
         self["btn_green"] = Label(_("Save"))
         self.entries = [
-            (_("Default Folder"), config.plugins.raiplay.lastdir,
+            (_("Default Folder"),
+             config.plugins.raiplay.lastdir,
              _("Default folder for opening and saving Movie files")),
-            (_("Debug log"), config.plugins.raiplay.debug,
+            (_("Debug log"),
+             config.plugins.raiplay.debug,
              _("Write debug messages to the log (telnet). Keep it off unless needed.")),
         ]
         ConfigListScreen.__init__(
@@ -638,7 +655,8 @@ class RaiPlaySettings(ConfigListScreen, Screen):
         try:
             idx = self["config"].getCurrentIndex()
             self["description"].setText(self.entries[idx][2])
-            self["hint"].setText(_("LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"))
+            self["hint"].setText(
+                _("LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"))
         except Exception:
             pass
 
@@ -699,7 +717,8 @@ class SafeScreen(Screen):
 
         # Multi-selection / batch download (see enableBatch)
         self.batch_enabled = False
-        self.batch_marked = {}      # (url, title) -> (title, url), kept across pages
+        # (url, title) -> (title, url), kept across pages
+        self.batch_marked = {}
         self.batch_pending = []
         self.batch_result = None
         self.batch_timer = None
@@ -1027,7 +1046,8 @@ class SafeScreen(Screen):
         }, -1)
 
     def _infoKey(self):
-        if self.__class__.__name__ not in ("RaiPlayInfo", "RaiPlayDownloadManagerScreen"):
+        if self.__class__.__name__ not in (
+                "RaiPlayInfo", "RaiPlayDownloadManagerScreen"):
             self.infohelp()
 
     def batchMenuEntries(self):
@@ -1040,11 +1060,14 @@ class SafeScreen(Screen):
             (_("Select all episodes  [BLUE]"), "batch_all"),
         ]
         if n:
-            entries.append((_("Download the {} selected episodes  [GREEN]").format(n), "batch_download"))
+            entries.append(
+                (_("Download the {} selected episodes  [GREEN]").format(n), "batch_download"))
         else:
-            entries.append((_("Download ALL episodes of this list  [GREEN]"), "batch_download"))
+            entries.append(
+                (_("Download ALL episodes of this list  [GREEN]"), "batch_download"))
         entries.append((_("Open Download Manager  [RED]"), "batch_manager"))
-        entries.append((_("How does multiple download work?  [HELP]"), "batch_help"))
+        entries.append(
+            (_("How does multiple download work?  [HELP]"), "batch_help"))
         return entries
 
     def handleBatchAction(self, action):
@@ -1107,9 +1130,15 @@ class SafeScreen(Screen):
         shown = self.__dict__.get("displayed_videos") or []
         if len(shown) == len(names):
             video = shown[idx]
-            if not isinstance(video, dict) or video.get("is_page") or video.get("is_empty"):
+            if not isinstance(video, dict) or video.get(
+                    "is_page") or video.get("is_empty"):
                 return None
-            url = (video.get("media") or {}).get("mediapolis", "") or video.get("url", "")
+            url = (
+                video.get("media") or {}).get(
+                "mediapolis",
+                "") or video.get(
+                "url",
+                "")
             return (title, url) if self.batchUrlOk(url) else None
 
         items = self.__dict__.get("items") or []
@@ -1117,7 +1146,8 @@ class SafeScreen(Screen):
             item = items[idx]
             if not isinstance(item, dict):
                 return None
-            if item.get("type") != "video" and item.get("sub-type") != "RaiPlay Video Item":
+            if item.get("type") != "video" and item.get(
+                    "sub-type") != "RaiPlay Video Item":
                 return None
             url = item.get("url", "")
             return (title, url) if self.batchUrlOk(url) else None
@@ -1153,7 +1183,9 @@ class SafeScreen(Screen):
         marks = []
         for i in range(len(self.names)):
             it = self.getBatchItem(i)
-            marks.append(None if it is None else (it[1], it[0]) in self.batch_marked)
+            marks.append(
+                None if it is None else (
+                    it[1], it[0]) in self.batch_marked)
         return marks
 
     def _batchRedraw(self):
@@ -1168,7 +1200,8 @@ class SafeScreen(Screen):
         name = self.__class__.__name__
         try:
             if name == "RaiPlayDownloadManagerScreen":
-                self["hint"].setText(_("OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"))
+                self["hint"].setText(
+                    _("OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"))
                 return
             if name == "RaiPlayInfo":
                 self["hint"].setText(_("OK / EXIT: close"))
@@ -1181,15 +1214,18 @@ class SafeScreen(Screen):
         cur_ok = False
         if items:
             try:
-                cur_ok = self.getBatchItem(self["text"].getSelectionIndex()) is not None
+                cur_ok = self.getBatchItem(
+                    self["text"].getSelectionIndex()) is not None
             except Exception:
                 cur_ok = False
         batch_on = bool(items) and (cur_ok or bool(self.batch_marked))
         try:
             if batch_on:
-                self["hint"].setText(_("Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"))
+                self["hint"].setText(
+                    _("Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"))
             else:
-                self["hint"].setText(_("OK: open    EXIT: back    INFO: plugin info"))
+                self["hint"].setText(
+                    _("OK: open    EXIT: back    INFO: plugin info"))
         except Exception:
             pass
         labels = {"red": "", "green": "", "yellow": "", "blue": ""}
@@ -1279,8 +1315,11 @@ class SafeScreen(Screen):
     def _batchConfirmed(self, answer):
         if not answer:
             return
-        if not hasattr(self.session, "download_manager") or not self.session.download_manager:
-            self.session.download_manager = RaiPlayDownloadManager(self.session)
+        if not hasattr(
+                self.session,
+                "download_manager") or not self.session.download_manager:
+            self.session.download_manager = RaiPlayDownloadManager(
+                self.session)
         self.batch_pending = list(self._batch_candidate)
         self.batch_total = len(self.batch_pending)
         self.batch_result = {"added": 0, "dup": 0, "err": 0}
@@ -1310,7 +1349,8 @@ class SafeScreen(Screen):
             pass
         try:
             nurl = normalize_url(url)
-            print("[BATCH] {}/{} '{}' -> {}".format(done, self.batch_total, title, nurl))
+            print("[BATCH] {}/{} '{}' -> {}".format(done,
+                  self.batch_total, title, nurl))
             if dm.is_in_queue(nurl, title) or dm.is_in_queue(url, title):
                 print("[BATCH]   already in queue, skipped")
                 self.batch_result["dup"] += 1
@@ -4261,7 +4301,8 @@ class RaiPlayOnDemandCategory(SafeScreen):
         url = item.get("url", "")
         # same rule as okRun: only rows whose OK goes to the player
         # (RaiPlay Video Item -> Play/Download menu -> Playstream2)
-        if item.get("sub-type") != "RaiPlay Video Item" or not url or is_folder_url(url):
+        if item.get(
+                "sub-type") != "RaiPlay Video Item" or not url or is_folder_url(url):
             return None
         return item.get("name", ""), url
 
@@ -5606,25 +5647,33 @@ class RaiPlayAZPrograms(SafeScreen):
         found = findall(
             r"sitemap\.programmi\.([^<\s]+)\.xml</loc>\s*<lastmod>(\d{4})", xml)
         if not found:
-            found = [(s, "") for s in findall(r"sitemap\.programmi\.([^<\s]+)\.xml", xml)]
+            found = [
+                (s, "") for s in findall(
+                    r"sitemap\.programmi\.([^<\s]+)\.xml", xml)]
 
         titles, icons = {}, {}
         try:
-            home = requests.get(base + "/index.json", headers=headers, timeout=15).json()
+            home = requests.get(
+                base + "/index.json",
+                headers=headers,
+                timeout=15).json()
             for block in home.get("blocks", []):
                 for card in block.get("cards", []) or []:
                     link = (card.get("weblink") or card.get("path_id") or "")
-                    m = search(r"/(?:programmi|audiolibri|playlist)/([^/.?]+)", link)
+                    m = search(
+                        r"/(?:programmi|audiolibri|playlist)/([^/.?]+)", link)
                     if m and card.get("title"):
                         titles[m.group(1)] = card["title"]
                         img = card.get("image") or ""
                         if img:
-                            icons[m.group(1)] = img if img.startswith("http") else base + img
+                            icons[m.group(1)] = img if img.startswith(
+                                "http") else base + img
         except Exception as e:
             print("[AZ] RaiPlay Sound home error: {}".format(e))
 
         def pretty(slug):
-            return slug.replace("-", " - ").replace("_", " ").strip().capitalize()
+            return slug.replace("-", " - ").replace("_",
+                                                    " ").strip().capitalize()
 
         self.programs = []
         seen = set()
@@ -5674,8 +5723,12 @@ class RaiPlayAZPrograms(SafeScreen):
 
             print("[DEBUG][AZ] Fetching URL: {}".format(url))
             # python-requests default User-Agent is refused by Rai (error 559)
-            response = requests.get(url, timeout=15, headers={
-                "User-Agent": USER_AGENT, "Referer": "https://www.raiplay.it/"})
+            response = requests.get(
+                url,
+                timeout=15,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Referer": "https://www.raiplay.it/"})
             response.raise_for_status()
             data = response.json()
 
@@ -8909,7 +8962,8 @@ class Playstream2(
             low = self.url.lower()
             if ("podcastcdn" in low or "audiocut" in low or "raiplaysound" in low) \
                     and low.startswith("http") and "#" not in self.url:
-                self.url += "#User-Agent={}&Referer=https://www.raiplaysound.it/".format(USER_AGENT)
+                self.url += "#User-Agent={}&Referer=https://www.raiplaysound.it/".format(
+                    USER_AGENT)
                 print("[Player] audio stream: browser headers added")
 
             # If Widevine DRM content
@@ -9049,7 +9103,13 @@ class Playstream2(
         Audio-only streams (RaiPlay Sound) are played as radio services."""
         url = url or self.url
         low = url.lower()
-        audio = any(k in low for k in (".mp3", ".aac", "podcastcdn", "audiocut", "raiplaysound"))
+        audio = any(
+            k in low for k in (
+                ".mp3",
+                ".aac",
+                "podcastcdn",
+                "audiocut",
+                "raiplaysound"))
         stype = 2 if audio else 1
         quoted = url.replace(':', '%3a').replace(' ', '%20')
         return "{}:0:{}:0:0:0:0:0:0:0:{}".format(servicetype, stype, quoted)
