@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: RaiPlay\n"
+"Project-Id-Version: RaiPlay 2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-27 22:26+0000\n"
-"Last-Translator:  <EMAIL@ADDRESS>\n"
+"Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Turkish <gnome-turk@gnome.org>\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
@@ -45,7 +45,7 @@ msgid "Back"
 msgstr "Geri"
 
 msgid "Barry Allen"
-msgstr ""
+msgstr "Barry Allen"
 
 msgid "Choose action for: {}"
 msgstr "Şunun için eylem seçin: {}"
@@ -548,8 +548,12 @@ msgstr "Test indirmesi sıraya eklendi"
 msgid "Test download failed"
 msgstr "Test indirme işlemi başarısız oldu"
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
-msgstr "Toplam: {toplam} | Aktif: {aktif} | Sıraya alındı: {sıraya alındı} | Tamamlandı: {tamamlandı} | Hatalar: {hatalar}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
+msgstr ""
+"Toplam: {toplam} | Aktif: {aktif} | Sıraya alındı: {sıraya alındı} | "
+"Tamamlandı: {tamamlandı} | Hatalar: {hatalar}"
 
 msgid "Travel & Adventure"
 msgstr "Seyahat ve Macera"
@@ -580,6 +584,227 @@ msgstr "Arşivin Tamamını Görüntüle"
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
 msgstr "LULULLA TARAFINDAN RAI PLAY EKLENTİLERİNE HOŞGELDİNİZ"
+
+msgid "Downloads"
+msgstr "İndirme yöneticisi"
+
+msgid "Select"
+msgstr ""
+
+msgid "Select all"
+msgstr "Tümünü seç"
+
+msgid "Deselect all"
+msgstr "Tüm seçimleri kaldır"
+
+msgid "Download ({})"
+msgstr "İndir ({})"
+
+msgid "Download all"
+msgstr "Tümünü indir"
+
+msgid "{} selected"
+msgstr "{} seçildi"
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr "{} seçili bölüm indirme kuyruğuna eklensin mi?"
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+"Hiç bölüm seçilmedi.\n"
+"Bu listedeki TÜM {} bölüm indirme kuyruğuna eklensin mi?"
+
+msgid "Adding {}/{}: {}"
+msgstr "Ekleniyor {}/{}: {}"
+
+msgid "Added to download queue: {}"
+msgstr "İndirme kuyruğuna eklendi: {}"
+
+msgid "Already in queue: {}"
+msgstr "Zaten kuyrukta: {}"
+
+msgid "Errors: {}"
+msgstr "Hatalar: {}"
+
+msgid "Open the Download Manager now?"
+msgstr "İndirme yöneticisi şimdi açılsın mı?"
+
+msgid "Downloads start one at a time, automatically."
+msgstr "İndirmeler otomatik olarak tek tek başlar."
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr "Bu bölümü seç / seçimi kaldır  [SARI]"
+
+msgid "Select all episodes  [BLUE]"
+msgstr "Tüm bölümleri seç  [MAVİ]"
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr "Seçili {} bölümü indir  [YEŞİL]"
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr "Bu listedeki TÜM bölümleri indir  [YEŞİL]"
+
+msgid "Open Download Manager  [RED]"
+msgstr "İndirme yöneticisini aç  [KIRMIZI]"
+
+msgid "How does multiple download work?  [HELP]"
+msgstr "Çoklu indirme nasıl çalışır?  [YARDIM]"
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr "ÇOKLU İNDİRME - nasıl çalışır"
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr "1. SARI: imleçteki bölümü seç / seçimi kaldır"
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr "   (onay işareti çıkar, imleç sonrakine geçer)"
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr "2. MAVİ: listedeki tüm bölümleri seç veya seçimi kaldır"
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr "3. YEŞİL: seçili bölümleri indirme kuyruğuna ekle"
+
+msgid "   (nothing selected = the whole list)"
+msgstr "   (hiçbiri seçili değil = tüm liste)"
+
+msgid "4. RED: open the Download Manager"
+msgstr "4. KIRMIZI: indirme yöneticisini aç"
+
+msgid "The same functions are in the OK menu."
+msgstr "Aynı işlevler OK menüsünde de var."
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+"OK: başlat / duraklat    YEŞİL: başlat / durdur    SARI: kaldır    EXIT: "
+"geri"
+
+msgid "OK / EXIT: close"
+msgstr "OK / EXIT: kapat"
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr "Çoklu indirme: SARI seç - MAVİ tümü - YEŞİL indir - YARDIM kılavuz"
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr "OK: aç    EXIT: geri    INFO: eklenti bilgisi"
+
+msgid "Content no longer available on RaiPlay"
+msgstr "İçerik artık RaiPlay'de yok"
+
+msgid "Rai server not available (error {})"
+msgstr "Rai sunucusuna ulaşılamıyor (hata {})"
+
+msgid "Rai server not responding, try again later"
+msgstr "Rai sunucusu yanıt vermiyor, daha sonra tekrar deneyin"
+
+msgid "Error loading videos: "
+msgstr "Videolar yüklenirken hata: "
+
+msgid "Error playing video: "
+msgstr "Video oynatılırken hata: "
+
+msgid "No programs found for: "
+msgstr "Program bulunamadı: "
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+
+msgid "Cannot remove active download. Stop it first."
+msgstr ""
+
+msgid "Could not retrieve video URL"
+msgstr ""
+
+msgid "Download removed"
+msgstr ""
+
+msgid "Functionality not yet implemented"
+msgstr ""
+
+msgid "Getting the list, please wait ..."
+msgstr ""
+
+msgid "Invalid category"
+msgstr ""
+
+msgid "No seasons available"
+msgstr ""
+
+msgid "Please select ..."
+msgstr ""
+
+msgid "Regional TGR"
+msgstr ""
+
+msgid "Select season"
+msgstr ""
+
+msgid "TV news - %s"
+msgstr ""
+
+msgid "Video not available or invalid URL"
+msgstr ""
+
+msgid "Choose a title"
+msgstr "Bir başlık seçin"
+
+msgid "Choose from the list"
+msgstr "Listeden seçin"
+
+msgid "Debug log"
+msgstr "Hata ayıklama günlüğü"
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+"Hata ayıklama mesajlarını günlüğe yaz (telnet). Gerekmedikçe kapalı tutun."
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Completed"
+msgstr "Tamamlandı"
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr "RaiPlay'i beğendin mi? Bana bir kahve ısmarla"
+
+msgid "Downloading"
+msgstr "İndiriliyor"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "For Families & Kids"
+msgstr "Aileler ve çocuklar için"
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr "SOL / SAĞ: değiştir    YEŞİL: kaydet    KIRMIZI / EXIT: iptal"
+
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+msgid "Queued"
+msgstr "Kuyrukta"
+
+msgid "Rai Play Replay: "
+msgstr "Rai Play Tekrar: "
+
+msgid "RaiPlay"
+msgstr "RaiPlay"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Soap Operas"
+msgstr "Diziler"
+
+msgid "Waiting"
+msgstr "Bekliyor"
 
 #~ msgid "Download removed: {str(item['title'])}"
 #~ msgstr "İndirme kaldırıldı: {str(item['title'])}"

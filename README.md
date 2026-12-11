@@ -1,119 +1,143 @@
-<h1 align="center">📺 Rai Play View Plugin</h1>
-
-[![Version](https://img.shields.io/badge/Version-1.13-blue.svg)](https://github.com/Belfagor2005/tvRaiPreview)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY_NC_SA_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![Python](https://img.shields.io/badge/Python-3.x-yellow.svg)](https://python.org)
-[![Python package](https://github.com/Belfagor2005/tvRaiPreview/actions/workflows/pylint.yml/badge.svg)](https://github.com/Belfagor2005/tvRaiPreview/actions/workflows/pylint.yml)
-
-[![Visitors](https://komarev.com/ghpvc/?username=Belfagor2005&label=Repository%20Views&color=blueviolet)](https://github.com/Belfagor2005)
-[![Donate](https://img.shields.io/badge/_-Donate-red.svg?logo=githubsponsors&labelColor=555555&style=for-the-badge)](https://ko-fi.com/lululla)
-[![Donate](https://img.shields.io/badge/_-Donate-green.svg?logo=githubsponsors&labelColor=555555&style=for-the-badge)](https://paypal.me/belfagor2005)
-
+<h1 align="center">📺 RaiPlay for Enigma2</h1>
 
 <p align="center">
-  <img src="https://github.com/Belfagor2005/tvRaiPreview/blob/main/usr/lib/enigma2/python/Plugins/Extensions/RaiPlay/logo.png" height="140">
+  <a href="https://github.com/OwnerPlugins/RaiPlay"><img src="https://img.shields.io/badge/Version-2.0-blue.svg" alt="Version 2.0"></a>
+  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img src="https://img.shields.io/badge/License-CC_BY_NC_SA_4.0-lightgrey.svg" alt="License"></a>
+  <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.x-yellow.svg" alt="Python 3"></a>
+  <a href="https://github.com/OwnerPlugins/RaiPlay/actions/workflows/pylint.yml"><img src="https://github.com/OwnerPlugins/RaiPlay/actions/workflows/pylint.yml/badge.svg" alt="pylint"></a>
 </p>
 
+<p align="center">
+  <a href="https://ko-fi.com/lululla"><img src="https://img.shields.io/badge/_-Ko--fi-red.svg?logo=kofi&labelColor=555555&style=for-the-badge" alt="Ko-fi"></a>
+  <a href="https://paypal.me/belfagor2005"><img src="https://img.shields.io/badge/_-PayPal-green.svg?logo=paypal&labelColor=555555&style=for-the-badge" alt="PayPal"></a>
+</p>
 
-## Overview
+<p align="center">
+  <img src="usr/lib/enigma2/python/Plugins/Extensions/RaiPlay/logo.png" height="140">
+</p>
 
-**Rai Play View** is a comprehensive plugin to **browse, stream, and download Rai Play content** on compatible platforms.
-
-It allows users to:
-- navigate categories, programs, and videos via Rai Play's **JSON API**
-- play streams directly
-- manage downloads
+Enigma2 plugin to **browse, play and download** Rai content: live TV and radio,
+Replay TV, On Demand (series, films, programs), TG / TGR / RaiNews, Rai Sport
+and the **RaiPlay Sound** radio catalogue.
 
 ---
 
-## Features
-- Browse Rai Play categories and programs
-- Direct streaming of videos
-- Download support for offline viewing
-- Works on Enigma2 compatible devices
+## What's new in 2.0
 
-### Core Features
-- Browse Rai Play on-demand categories and genres  
-- Access detailed program information and seasons  
-- Play videos and movies seamlessly  
-- Supports subtitles and multiple video qualities (if available)  
-- Search functionality to find specific programs and videos  
-- Uses Rai's relinker service to resolve video URLs for smooth playback  
+### Hybrid skin (HD / FHD / WQHD / UHD)
+- One set of skin templates designed on a 1920×1080 grid
+  (`res/skins/hybrid/*.xml`), scaled at runtime by `HybridSkin.py` to the
+  real desktop size: 1280, 1920, 2560 or 3840 pixels wide.
+- Graphics drawn natively for every resolution (`res/pics/hybrid/hd|fhd|wqhd`),
+  so nothing is blurry. `res/pics/hybrid/make_pics.py` regenerates them
+  (colours and layout in one place).
+- New layout: header with logo, title, clock and date; list on the left;
+  live TV and poster on the right; colour-key bar and remote hints at the
+  bottom; a help line that tells what the keys do on every screen.
+- Screens are centred (`position="center,center"`).
+- The settings screen uses the same skin.
 
-### Download Manager
-- **Advanced Download System**: Queue and manage multiple downloads
-- **HLS Stream Support**: Download .m3u8 streams with automatic MP4 conversion
-- **Quality Selection**: Automatic best quality detection (2400p > 1800p > 1200p)
-- **Progress Tracking**: Real-time download progress with percentage and speed
-- **Queue Management**: Pause, resume, remove, and prioritize downloads
-- **Background Downloads**: Continue downloads even when plugin is closed
-- **Resume Support**: Resume interrupted downloads
-- **Disk Space Monitoring**: Automatic disk space checks
-- **File Validation**: Ensure downloaded files are complete and valid
+### Multiple download
+On every list that leads to the player (the screens where OK opens
+*Play / Download / Play & Download*):
 
-### Notification System
-- **Hybrid Notifications**: Works both inside and outside the plugin
-- **Smart Filtering**: Only important download notifications when plugin is closed
-- **Global Alerts**: Download completion/error notifications system-wide
-- **Clean Interface**: Non-intrusive notification system
+| Key | Action |
+|-----|--------|
+| 🟡 YELLOW | select / deselect the episode (a check box appears, the cursor moves on) |
+| 🔵 BLUE | select / deselect all the episodes of the list |
+| 🟢 GREEN | add the selected episodes to the download queue (nothing selected = whole list) |
+| 🔴 RED | open the Download Manager |
+| HELP | short guide on screen |
 
-### Technical Features
-- Debug logging for easier troubleshooting  
-- Clean, user-friendly interface
-- JSON-based queue persistence
-- Thread-safe operations
-- Automatic URL validation and sanitization
-- Support for RaiPlay DRM content
-- Integration with Enigma2 JobManager
+The same functions are in the **OK menu**. Rows that open another list
+(series, seasons, categories, "next page", "full archive") are never
+selectable, and the keys only appear on episode rows. Live channels are
+excluded.
+
+- Episodes are added instantly; the real video link is resolved only when
+  the download starts (no burst of requests to Rai, no expired tokens).
+- **Sequential queue**: downloads start one at a time, automatically.
+- Duplicates are skipped; two episodes never write the same file.
+- Supported pages: RaiPlay `.json` episode pages, relinker links,
+  `.html` replay pages and TG archive pages.
+
+### RaiPlay Sound
+- *Radio Programs A-Z* now reads the RaiPlay Sound catalogue
+  (the old RaiRadioMobile list is frozen since 2021 and its links are dead).
+- Episodes play as radio services (`4097:0:2`), with browser headers for the
+  Rai podcast CDN.
+
+### Other changes
+- Buy-me-a-coffee panel with **PayPal** and **Ko-fi** QR codes on the main
+  menu and in the Info screen.
+- Debug log switch: *Menu → RaiPlay settings → Debug log* (off by default).
+  With it off only errors and warnings reach the Enigma2 log.
+- Posters downloaded in the background and cached in `/tmp/raiplay_posters`
+  (works on Python 3.14 / new Twisted images).
+- Short, readable error messages (content removed from RaiPlay, Rai server
+  not available…).
+- 15 languages, one `locale` folder: en, it, de, fr, es, pt, nl, pl, ru, uk,
+  tr, ar, el, fa, zh. `update_translations.py` keeps the same list
+  (override with the `KEEP_LANGS` environment variable).
+- Fixes: *Play & Download* menu choice, Download Manager crash on HD/WQHD,
+  GUI freeze in long A-Z lists, enigma2 watchdog kill when a media link was
+  opened as a page, INFO key on images without the `info` action.
+
+---
 
 ## Installation
 
-1. Clone or download this repository to your plugin directory.  
-2. Install dependencies if needed (e.g., `requests`).  
-3. Restart your media platform to load the plugin.
+**Installer (telnet / ssh):**
+```sh
+wget -q --no-check-certificate https://raw.githubusercontent.com/OwnerPlugins/RaiPlay/main/installer.sh -O - | /bin/sh
+```
+
+**Manual:** copy `usr/lib/enigma2/python/Plugins/Extensions/RaiPlay` to the
+same path on the receiver and restart the GUI.
+
+Requirements: Enigma2 with Python 3, `python3-requests`; ServiceApp is used
+when installed (needed for DRM content).
+
+---
 
 ## Usage
 
-### Basic Navigation
-- Navigate the Rai Play categories from the plugin menu.  
-- Select a program or season to view episodes or videos.  
-- Press OK/Select to start playback.
+| Screen | Keys |
+|--------|------|
+| Lists | OK open / play menu · EXIT back · INFO plugin info · MENU settings (main menu) |
+| Episode lists | YELLOW / BLUE / GREEN / RED / HELP for multiple download |
+| Download Manager | OK start / pause · GREEN start / stop · YELLOW remove · RED back |
+| Player | INFO / TV switch player engine (4097 → 5002 → 5001 → 8192) |
+| Settings | LEFT / RIGHT change · GREEN save · RED / EXIT cancel |
 
-### Download Management
-- Access the download manager from the plugin menu
-- Add videos to download queue with quality selection
-- Monitor download progress in real-time
-- Manage queue (pause, resume, remove downloads)
-- View completed downloads and file sizes
+Downloads are saved in the folder chosen in the settings
+(default: the Enigma2 movie folder) and listed in `raiplay_downloads.json`.
 
-### Notifications
-- Receive notifications for download completion
-- Get error alerts for failed downloads
-- Notifications work both inside and outside the plugin
+---
 
-## Development
+## Project layout
 
-- Built in Python 3 with API integration to Rai Play JSON endpoints.  
-- Advanced download system with HLS stream processing
-- Hybrid notification system for optimal user experience
-- Debug logs are printed in console for development assistance.  
-- Contributions welcome — please fork and submit pull requests.
+```
+RaiPlay/
+├── plugin.py                  screens, API, player
+├── RaiPlayDownloadManager.py  queue, sequential downloads, link resolution
+├── HybridSkin.py              runtime skin scaling
+├── logger.py                  debug-log switch
+├── res/skins/hybrid/          settings.xml, main.xml, download.xml, info.xml, config.xml
+├── res/pics/hybrid/           graphics per resolution + make_pics.py
+└── locale/                    15 languages (.po / .mo)
+```
+
+---
 
 ## License
 
-This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).  
-See the [LICENSE](LICENSE) file for details.
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) — see [LICENSE](LICENSE).
 
 ## Credits
 
-- Developed by Lululla  
-- Inspired by Rai Play API and existing plugins  
-- Advanced download system based on modern streaming protocols
-- Notification system optimized for Enigma2 environment
+Developed by **Lululla**. Rai, RaiPlay and RaiPlay Sound are trademarks of
+RAI – Radiotelevisione Italiana; this plugin is not affiliated with Rai.
 
-## Contact
-
-For questions or feedback, please open an issue or contact Lululla.
-
-
-
+If you like the plugin, a coffee helps keep it alive:
+[Ko-fi](https://ko-fi.com/lululla) · [PayPal](https://paypal.me/belfagor2005)

@@ -1,0 +1,38 @@
+<!-- RaiPlay hybrid skin - designed on the 1920x1080 grid, scaled at runtime by HybridSkin.py -->
+<screen name="RaiPlayHybrid" position="center,center" size="1920,1080" title="RaiPlay" backgroundColor="#ff000000" flags="wfNoBorder">
+	<ePixmap pixmap="{PICS}/bg.png" position="0,0" size="1920,1080" zPosition="-1" alphatest="blend" scale="1" />
+	<!-- header -->
+	<ePixmap pixmap="{PLUGIN}/res/pics/tvs.png" position="60,38" size="160,60" zPosition="5" alphatest="blend" scale="1" />
+	<widget name="title" position="250,38" size="1100,60" font="Regular;36" halign="left" valign="center" foregroundColor="#00ffffff" backgroundColor="#00070b18" transparent="1" zPosition="5" noWrap="1" />
+	<widget source="global.CurrentTime" render="Label" position="1560,26" size="300,54" font="Regular;44" halign="right" valign="center" foregroundColor="#00ffffff" backgroundColor="#00070b18" transparent="1" zPosition="5">
+		<convert type="ClockToText">Format:%H:%M</convert>
+	</widget>
+	<widget source="global.CurrentTime" render="Label" position="1360,80" size="500,36" font="Regular;24" halign="right" valign="center" foregroundColor="#008fa3c4" backgroundColor="#00070b18" transparent="1" zPosition="5">
+		<convert type="ClockToText">Format:%A %d %B</convert>
+	</widget>
+	<!-- left panel: status line + list -->
+	<widget name="info" position="90,166" size="1060,50" font="Regular;28" halign="left" valign="center" foregroundColor="#0033b5ff" backgroundColor="#000c1228" transparent="1" zPosition="5" noWrap="1" />
+	<widget name="text" position="80,235" size="1060,648" itemHeight="54" font="Regular;30" scrollbarMode="showOnDemand" scrollbarWidth="6" transparent="1" zPosition="5" foregroundColor="#00c9d4e5" foregroundColorSelected="#00ffffff" backgroundColor="#000c1228" backgroundColorSelected="#000c1228" selectionPixmap="{PICS}/sel.png" />
+	<!-- right panel: live picture + poster -->
+	<widget source="session.VideoPicture" render="Pig" position="1240,180" size="590,332" zPosition="3" backgroundColor="#ff000000" />
+	<widget name="poster" position="1240,540" size="590,380" zPosition="4" alphatest="blend" transparent="1" />
+	<!-- footer: colour keys -->
+	<widget name="dot_red" pixmap="{PICS}/dot_red.png" position="60,1013" size="24,24" zPosition="5" alphatest="blend" />
+	<widget name="btn_red" position="94,1000" size="280,50" font="Regular;26" halign="left" valign="center" foregroundColor="#00e6ecf5" backgroundColor="#00000000" transparent="1" zPosition="5" noWrap="1" />
+	<widget name="dot_green" pixmap="{PICS}/dot_green.png" position="390,1013" size="24,24" zPosition="5" alphatest="blend" />
+	<widget name="btn_green" position="424,1000" size="280,50" font="Regular;26" halign="left" valign="center" foregroundColor="#00e6ecf5" backgroundColor="#00000000" transparent="1" zPosition="5" noWrap="1" />
+	<widget name="dot_yellow" pixmap="{PICS}/dot_yellow.png" position="720,1013" size="24,24" zPosition="5" alphatest="blend" />
+	<widget name="btn_yellow" position="754,1000" size="280,50" font="Regular;26" halign="left" valign="center" foregroundColor="#00e6ecf5" backgroundColor="#00000000" transparent="1" zPosition="5" noWrap="1" />
+	<widget name="dot_blue" pixmap="{PICS}/dot_blue.png" position="1050,1013" size="24,24" zPosition="5" alphatest="blend" />
+	<widget name="btn_blue" position="1084,1000" size="300,50" font="Regular;26" halign="left" valign="center" foregroundColor="#00e6ecf5" backgroundColor="#00000000" transparent="1" zPosition="5" noWrap="1" />
+	<!-- footer: remote hints -->
+	<ePixmap pixmap="{PICS}/chip.png" position="1400,1003" size="100,44" zPosition="4" alphatest="blend" />
+	<eLabel text="OK" position="1400,1003" size="100,44" font="Regular;22" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="5" />
+	<ePixmap pixmap="{PICS}/chip.png" position="1515,1003" size="100,44" zPosition="4" alphatest="blend" />
+	<eLabel text="EXIT" position="1515,1003" size="100,44" font="Regular;22" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="5" />
+	<ePixmap pixmap="{PICS}/chip.png" position="1630,1003" size="100,44" zPosition="4" alphatest="blend" />
+	<eLabel text="INFO" position="1630,1003" size="100,44" font="Regular;22" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="5" />
+	<ePixmap pixmap="{PICS}/chip.png" position="1745,1003" size="100,44" zPosition="4" alphatest="blend" />
+	<eLabel text="HELP" position="1745,1003" size="100,44" font="Regular;22" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="5" />
+	<widget name="hint" position="90,898" size="1060,42" font="Regular;24" halign="left" valign="center" foregroundColor="#008fa3c4" backgroundColor="#000c1228" transparent="1" zPosition="5" noWrap="1" />
+</screen>

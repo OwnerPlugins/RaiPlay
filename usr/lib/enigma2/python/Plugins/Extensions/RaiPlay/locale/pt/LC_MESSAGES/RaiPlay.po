@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: RaiPlay\n"
+"Project-Id-Version: RaiPlay 2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-27 21:41+0000\n"
-"Last-Translator:  <EMAIL@ADDRESS>\n"
+"Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Portuguese <translation-team-pt@googlegroups.com>\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
@@ -45,7 +45,7 @@ msgid "Back"
 msgstr "Voltar"
 
 msgid "Barry Allen"
-msgstr ""
+msgstr "Barry Allen"
 
 msgid "Choose action for: {}"
 msgstr "Escolha a ação para: {}"
@@ -63,7 +63,7 @@ msgid "Could not load program content"
 msgstr "Não foi possível carregar o conteúdo do programa"
 
 msgid "Crime"
-msgstr ""
+msgstr "Policial"
 
 msgid "Crime Investigations"
 msgstr "Investigações Criminais"
@@ -78,7 +78,7 @@ msgid "Documentaries"
 msgstr "Documentários"
 
 msgid "Download"
-msgstr ""
+msgstr "Transferir"
 
 msgid "Download Manager"
 msgstr "Gerenciador de downloads"
@@ -417,7 +417,7 @@ msgid "Rai Play Programs"
 msgstr "Programas Rai Play"
 
 msgid "Rai Play Replay TV"
-msgstr ""
+msgstr "Rai Play Replay TV"
 
 msgid "Rai Play Replay:"
 msgstr "Repetição do jogo Rai:"
@@ -548,8 +548,12 @@ msgstr "Download de teste adicionado à fila"
 msgid "Test download failed"
 msgstr "Falha no download do teste"
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
-msgstr "Total: {total} | Ativo: {ativo} | Na fila: {na fila} | Concluído: {concluído} | Erros: {erros}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
+msgstr ""
+"Total: {total} | Ativo: {ativo} | Na fila: {na fila} | Concluído: "
+"{concluído} | Erros: {erros}"
 
 msgid "Travel & Adventure"
 msgstr "Viagens e Aventura"
@@ -580,6 +584,231 @@ msgstr "Ver arquivo completo"
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
 msgstr "BEM-VINDO AOS PLUGINS RAI PLAY DE LULULLA"
+
+msgid "Downloads"
+msgstr "Gestor de downloads"
+
+msgid "Select"
+msgstr ""
+
+msgid "Select all"
+msgstr "Selecionar todos"
+
+msgid "Deselect all"
+msgstr "Desmarcar todos"
+
+msgid "Download ({})"
+msgstr "Transferir ({})"
+
+msgid "Download all"
+msgstr "Transferir todos"
+
+msgid "{} selected"
+msgstr "{} selecionados"
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr "Adicionar {} episódios selecionados à fila de downloads?"
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+"Nenhum episódio selecionado.\n"
+"Adicionar TODOS os {} episódios desta lista à fila de downloads?"
+
+msgid "Adding {}/{}: {}"
+msgstr "A adicionar {}/{}: {}"
+
+msgid "Added to download queue: {}"
+msgstr "Adicionados à fila de downloads: {}"
+
+msgid "Already in queue: {}"
+msgstr "Já na fila: {}"
+
+msgid "Errors: {}"
+msgstr "Erros: {}"
+
+msgid "Open the Download Manager now?"
+msgstr "Abrir agora o gestor de downloads?"
+
+msgid "Downloads start one at a time, automatically."
+msgstr "Os downloads começam um de cada vez, automaticamente."
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr "Selecionar / desmarcar este episódio  [AMARELO]"
+
+msgid "Select all episodes  [BLUE]"
+msgstr "Selecionar todos os episódios  [AZUL]"
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr "Transferir os {} episódios selecionados  [VERDE]"
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr "Transferir TODOS os episódios da lista  [VERDE]"
+
+msgid "Open Download Manager  [RED]"
+msgstr "Abrir gestor de downloads  [VERMELHO]"
+
+msgid "How does multiple download work?  [HELP]"
+msgstr "Como funciona o download múltiplo?  [AJUDA]"
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr "DOWNLOAD MÚLTIPLO - como funciona"
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr "1. AMARELO: selecionar / desmarcar o episódio sob o cursor"
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr "   (aparece uma marca e o cursor passa ao seguinte)"
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr "2. AZUL: selecionar ou desmarcar todos os episódios"
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr "3. VERDE: adicionar os episódios selecionados à fila de downloads"
+
+msgid "   (nothing selected = the whole list)"
+msgstr "   (nada selecionado = a lista inteira)"
+
+msgid "4. RED: open the Download Manager"
+msgstr "4. VERMELHO: abrir o gestor de downloads"
+
+msgid "The same functions are in the OK menu."
+msgstr "As mesmas funções estão no menu OK."
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+"OK: iniciar / pausa    VERDE: iniciar / parar    AMARELO: remover    EXIT: "
+"voltar"
+
+msgid "OK / EXIT: close"
+msgstr "OK / EXIT: fechar"
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr ""
+"Download múltiplo: AMARELO selecionar - AZUL todos - VERDE transferir - "
+"AJUDA guia"
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr "OK: abrir    EXIT: voltar    INFO: informações"
+
+msgid "Content no longer available on RaiPlay"
+msgstr "Conteúdo já não disponível no RaiPlay"
+
+msgid "Rai server not available (error {})"
+msgstr "Servidor Rai indisponível (erro {})"
+
+msgid "Rai server not responding, try again later"
+msgstr "O servidor Rai não responde, tente mais tarde"
+
+msgid "Error loading videos: "
+msgstr "Erro ao carregar os vídeos: "
+
+msgid "Error playing video: "
+msgstr "Erro ao reproduzir o vídeo: "
+
+msgid "No programs found for: "
+msgstr "Nenhum programa encontrado para: "
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+
+msgid "Cannot remove active download. Stop it first."
+msgstr ""
+
+msgid "Could not retrieve video URL"
+msgstr ""
+
+msgid "Download removed"
+msgstr ""
+
+msgid "Functionality not yet implemented"
+msgstr ""
+
+msgid "Getting the list, please wait ..."
+msgstr ""
+
+msgid "Invalid category"
+msgstr ""
+
+msgid "No seasons available"
+msgstr ""
+
+msgid "Please select ..."
+msgstr ""
+
+msgid "Regional TGR"
+msgstr ""
+
+msgid "Select season"
+msgstr ""
+
+msgid "TV news - %s"
+msgstr ""
+
+msgid "Video not available or invalid URL"
+msgstr ""
+
+msgid "Choose a title"
+msgstr "Escolha um título"
+
+msgid "Choose from the list"
+msgstr "Escolha da lista"
+
+msgid "Debug log"
+msgstr "Registo de depuração"
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+"Escrever mensagens de depuração no registo (telnet). Deixe desligado se não "
+"precisar."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Completed"
+msgstr "Concluído"
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr "Gosta do RaiPlay? Pague-me um café"
+
+msgid "Downloading"
+msgstr "A transferir"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "For Families & Kids"
+msgstr "Para famílias e crianças"
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr ""
+"ESQUERDA / DIREITA: alterar    VERDE: guardar    VERMELHO / EXIT: cancelar"
+
+msgid "Paused"
+msgstr "Em pausa"
+
+msgid "Queued"
+msgstr "Na fila"
+
+msgid "Rai Play Replay: "
+msgstr "Rai Play Replay: "
+
+msgid "RaiPlay"
+msgstr "RaiPlay"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Soap Operas"
+msgstr "Novelas"
+
+msgid "Waiting"
+msgstr "Em espera"
 
 #~ msgid "Download removed: {str(item['title'])}"
 #~ msgstr "Download removido: {str(item['title'])}"

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from .logger import print  # noqa: A004 - log only if debug is on
 import datetime
 import re
 
@@ -7,7 +8,7 @@ import re
 #########################################################
 #                                                       #
 #  Rai Play Download Manager Module                     #
-#  Version: 1.9                                         #
+#  Version: 2.0                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #

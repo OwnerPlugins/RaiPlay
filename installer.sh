@@ -1,6 +1,6 @@
 #!/bin/bash
 
-version='1.9'
+version='2.0'
 changelog='\nAdd Download Manager - Notify message download'
 
 TMPPATH=/tmp/RaiPlay-install
@@ -101,7 +101,7 @@ if [ "$OSTYPE" = "OE" ]; then
 fi
 
 echo "Downloading RaiPlay..."
-wget --no-check-certificate 'https://github.com/Belfagor2005/RaiPlay/archive/refs/heads/main.tar.gz' -O "$FILEPATH"
+wget --no-check-certificate 'https://github.com/OwnerPlugins/RaiPlay/archive/refs/heads/main.tar.gz' -O "$FILEPATH"
 if [ $? -ne 0 ]; then
     echo "Failed to download RaiPlay package!"
     cleanup
@@ -117,6 +117,8 @@ if [ $? -ne 0 ]; then
 fi
 
 echo "Installing plugin files..."
+# 2.0 removed the old skin/locale folders: start from a clean folder
+[ -d "$PLUGINPATH" ] && rm -rf "$PLUGINPATH"
 mkdir -p "$PLUGINPATH"
 
 if [ -d "$TMPPATH/RaiPlay-main/usr/lib/enigma2/python/Plugins/Extensions/RaiPlay" ]; then

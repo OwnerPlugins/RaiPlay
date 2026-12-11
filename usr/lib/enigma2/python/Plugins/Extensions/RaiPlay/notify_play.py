@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from .logger import print  # noqa: A004 - log only if debug is on
 from Components.Label import Label
 from Screens.Screen import Screen
 from enigma import eTimer
@@ -9,7 +10,7 @@ from enigma import eTimer
 #########################################################
 #                                                       #
 #  Rai Play View Plugin                                 #
-#  Version: 1.9                                         #
+#  Version: 2.0                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #

@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: RaiPlay\n"
+"Project-Id-Version: RaiPlay 2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-27 19:36+0000\n"
-"Last-Translator:  <EMAIL@ADDRESS>\n"
+"Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Greek <team@lists.gnome.gr>\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
@@ -390,7 +390,8 @@ msgid "Play/pause not supported for this stream"
 msgstr "Η αναπαραγωγή/παύση δεν υποστηρίζεται για αυτήν τη ροή"
 
 msgid "Program list is still loading. Please wait..."
-msgstr "Η λίστα προγραμμάτων εξακολουθεί να φορτώνεται. Παρακαλώ περιμένετε..."
+msgstr ""
+"Η λίστα προγραμμάτων εξακολουθεί να φορτώνεται. Παρακαλώ περιμένετε..."
 
 msgid "Programs"
 msgstr "Προγράμματα"
@@ -402,7 +403,7 @@ msgid "Radio Programs A-Z"
 msgstr "Ραδιοφωνικά προγράμματα Α-Ω"
 
 msgid "Rai News"
-msgstr ""
+msgstr "Rai News"
 
 msgid "Rai Play Live"
 msgstr "Rai Παίξτε Ζωντανά"
@@ -411,16 +412,16 @@ msgid "Rai Play Live Radio"
 msgstr "Rai Παίξτε Ζωντανό Ραδιόφωνο"
 
 msgid "Rai Play Main"
-msgstr ""
+msgstr "Rai Play Αρχική"
 
 msgid "Rai Play On Demand"
-msgstr ""
+msgstr "Rai Play Κατ' απαίτηση"
 
 msgid "Rai Play Programs"
 msgstr "Προγράμματα Rai Play"
 
 msgid "Rai Play Replay TV"
-msgstr ""
+msgstr "Rai Play Επανάληψη TV"
 
 msgid "Rai Play Replay:"
 msgstr "Επανάληψη Rai Play:"
@@ -528,13 +529,13 @@ msgid "TGR and Special Programs"
 msgstr "TGR και Ειδικά Προγράμματα"
 
 msgid "TV News"
-msgstr ""
+msgstr "Ειδήσεις"
 
 msgid "TV Programs A-Z"
 msgstr "Τηλεοπτικά προγράμματα Α-Ω"
 
 msgid "Talk Shows"
-msgstr ""
+msgstr "Talk show"
 
 msgid "Tech & Learning"
 msgstr "Τεχνολογία & Μάθηση"
@@ -551,8 +552,12 @@ msgstr "Η δοκιμαστική λήψη προστέθηκε στην ουρ�
 msgid "Test download failed"
 msgstr "Η δοκιμαστική λήψη απέτυχε"
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
-msgstr "Σύνολο: {σύνολο} | Ενεργός: {ενεργός} | Σε ουρά: {ουρά} | Ολοκληρώθηκε: {ολοκληρώθηκε} | Σφάλματα: {errors}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
+msgstr ""
+"Σύνολο: {σύνολο} | Ενεργός: {ενεργός} | Σε ουρά: {ουρά} | Ολοκληρώθηκε: "
+"{ολοκληρώθηκε} | Σφάλματα: {errors}"
 
 msgid "Travel & Adventure"
 msgstr "Ταξίδια & Περιπέτεια"
@@ -583,3 +588,227 @@ msgstr "Προβολή πλήρους αρχείου"
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
 msgstr "ΚΑΛΩΣ ΟΡΙΣΑΤΕ ΣΤΑ RAI PLAY PLUGINS BY LULULLA"
+
+msgid "Downloads"
+msgstr "Διαχείριση λήψεων"
+
+msgid "Select"
+msgstr ""
+
+msgid "Select all"
+msgstr "Επιλογή όλων"
+
+msgid "Deselect all"
+msgstr "Αποεπιλογή όλων"
+
+msgid "Download ({})"
+msgstr "Λήψη ({})"
+
+msgid "Download all"
+msgstr "Λήψη όλων"
+
+msgid "{} selected"
+msgstr "Επιλέχθηκαν: {}"
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr "Προσθήκη {} επιλεγμένων επεισοδίων στην ουρά λήψεων;"
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+"Δεν επιλέχθηκε επεισόδιο.\n"
+"Προσθήκη ΟΛΩΝ των {} επεισοδίων της λίστας στην ουρά λήψεων;"
+
+msgid "Adding {}/{}: {}"
+msgstr "Προσθήκη {}/{}: {}"
+
+msgid "Added to download queue: {}"
+msgstr "Προστέθηκαν στην ουρά λήψεων: {}"
+
+msgid "Already in queue: {}"
+msgstr "Ήδη στην ουρά: {}"
+
+msgid "Errors: {}"
+msgstr "Σφάλματα: {}"
+
+msgid "Open the Download Manager now?"
+msgstr "Άνοιγμα της διαχείρισης λήψεων τώρα;"
+
+msgid "Downloads start one at a time, automatically."
+msgstr "Οι λήψεις ξεκινούν μία μία, αυτόματα."
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr "Επιλογή / αποεπιλογή αυτού του επεισοδίου  [ΚΙΤΡΙΝΟ]"
+
+msgid "Select all episodes  [BLUE]"
+msgstr "Επιλογή όλων των επεισοδίων  [ΜΠΛΕ]"
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr "Λήψη των {} επιλεγμένων επεισοδίων  [ΠΡΑΣΙΝΟ]"
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr "Λήψη ΟΛΩΝ των επεισοδίων της λίστας  [ΠΡΑΣΙΝΟ]"
+
+msgid "Open Download Manager  [RED]"
+msgstr "Άνοιγμα διαχείρισης λήψεων  [ΚΟΚΚΙΝΟ]"
+
+msgid "How does multiple download work?  [HELP]"
+msgstr "Πώς λειτουργεί η πολλαπλή λήψη;  [ΒΟΗΘΕΙΑ]"
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr "ΠΟΛΛΑΠΛΗ ΛΗΨΗ - πώς λειτουργεί"
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr "1. ΚΙΤΡΙΝΟ: επιλογή / αποεπιλογή του επεισοδίου στον κέρσορα"
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr "   (εμφανίζεται σημάδι, ο κέρσορας πάει στο επόμενο)"
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr "2. ΜΠΛΕ: επιλογή ή αποεπιλογή όλων των επεισοδίων"
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr "3. ΠΡΑΣΙΝΟ: προσθήκη των επιλεγμένων στην ουρά λήψεων"
+
+msgid "   (nothing selected = the whole list)"
+msgstr "   (τίποτα επιλεγμένο = όλη η λίστα)"
+
+msgid "4. RED: open the Download Manager"
+msgstr "4. ΚΟΚΚΙΝΟ: άνοιγμα της διαχείρισης λήψεων"
+
+msgid "The same functions are in the OK menu."
+msgstr "Οι ίδιες λειτουργίες υπάρχουν στο μενού OK."
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+"OK: έναρξη / παύση    ΠΡΑΣΙΝΟ: έναρξη / διακοπή    ΚΙΤΡΙΝΟ: αφαίρεση    "
+"EXIT: πίσω"
+
+msgid "OK / EXIT: close"
+msgstr "OK / EXIT: κλείσιμο"
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr ""
+"Πολλαπλή λήψη: ΚΙΤΡΙΝΟ επιλογή - ΜΠΛΕ όλα - ΠΡΑΣΙΝΟ λήψη - ΒΟΗΘΕΙΑ οδηγός"
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr "OK: άνοιγμα    EXIT: πίσω    INFO: πληροφορίες"
+
+msgid "Content no longer available on RaiPlay"
+msgstr "Το περιεχόμενο δεν είναι πλέον διαθέσιμο στο RaiPlay"
+
+msgid "Rai server not available (error {})"
+msgstr "Ο διακομιστής Rai δεν είναι διαθέσιμος (σφάλμα {})"
+
+msgid "Rai server not responding, try again later"
+msgstr "Ο διακομιστής Rai δεν απαντά, δοκιμάστε αργότερα"
+
+msgid "Error loading videos: "
+msgstr "Σφάλμα φόρτωσης βίντεο: "
+
+msgid "Error playing video: "
+msgstr "Σφάλμα αναπαραγωγής βίντεο: "
+
+msgid "No programs found for: "
+msgstr "Δεν βρέθηκαν προγράμματα για: "
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+
+msgid "Cannot remove active download. Stop it first."
+msgstr ""
+
+msgid "Could not retrieve video URL"
+msgstr ""
+
+msgid "Download removed"
+msgstr ""
+
+msgid "Functionality not yet implemented"
+msgstr ""
+
+msgid "Getting the list, please wait ..."
+msgstr ""
+
+msgid "Invalid category"
+msgstr ""
+
+msgid "No seasons available"
+msgstr ""
+
+msgid "Please select ..."
+msgstr ""
+
+msgid "Regional TGR"
+msgstr ""
+
+msgid "Select season"
+msgstr ""
+
+msgid "TV news - %s"
+msgstr ""
+
+msgid "Video not available or invalid URL"
+msgstr ""
+
+msgid "Choose a title"
+msgstr "Επιλέξτε τίτλο"
+
+msgid "Choose from the list"
+msgstr "Επιλέξτε από τη λίστα"
+
+msgid "Debug log"
+msgstr "Αρχείο καταγραφής debug"
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+"Εγγραφή μηνυμάτων debug στο αρχείο καταγραφής (telnet). Αφήστε το κλειστό αν"
+" δεν χρειάζεται."
+
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+msgid "Completed"
+msgstr "Ολοκληρώθηκε"
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr "Σου αρέσει το RaiPlay; Κέρασέ με έναν καφέ"
+
+msgid "Downloading"
+msgstr "Γίνεται λήψη"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "For Families & Kids"
+msgstr "Για οικογένειες και παιδιά"
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr ""
+"ΑΡΙΣΤΕΡΑ / ΔΕΞΙΑ: αλλαγή    ΠΡΑΣΙΝΟ: αποθήκευση    ΚΟΚΚΙΝΟ / EXIT: ακύρωση"
+
+msgid "Paused"
+msgstr "Σε παύση"
+
+msgid "Queued"
+msgstr "Σε αναμονή"
+
+msgid "Rai Play Replay: "
+msgstr "Rai Play Επανάληψη: "
+
+msgid "RaiPlay"
+msgstr "RaiPlay"
+
+msgid "Save"
+msgstr "Αποθήκευση"
+
+msgid "Soap Operas"
+msgstr "Σαπουνόπερες"
+
+msgid "Waiting"
+msgstr "Σε αναμονή"

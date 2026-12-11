@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: RaiPlay\n"
+"Project-Id-Version: RaiPlay 2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-27 20:31+0000\n"
-"Last-Translator:  <EMAIL@ADDRESS>\n"
+"Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Italian <tp@lists.linux.it>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "A-Z All Programs"
-msgstr "A-Z Tutti i programmi"
+msgstr "Tutti i programmi A-Z"
 
 msgid "A-Z Radio Shows"
 msgstr "Programmi radiofonici dalla A alla Z"
@@ -27,10 +27,11 @@ msgid "A-Z TV Shows"
 msgstr "Programmi TV dalla A alla Z"
 
 msgid "Activate Debug for messages developer."
-msgstr "Attiva Debug per lo sviluppatore dei messaggi."
+msgstr ""
+"Scrive i messaggi di debug nel log (telnet). Lascialo spento se non serve."
 
 msgid "Active Debug"
-msgstr "Debug attivo"
+msgstr "Log di debug"
 
 msgid "Added to queue: {}"
 msgstr "Aggiunto alla coda: {}"
@@ -39,13 +40,13 @@ msgid "All Programs"
 msgstr "Tutti i programmi"
 
 msgid "Archive URL not found"
-msgstr "URL di archivio non trovato"
+msgstr "URL dell'archivio non trovato"
 
 msgid "Back"
 msgstr "Indietro"
 
 msgid "Barry Allen"
-msgstr ""
+msgstr "Barry Allen"
 
 msgid "Choose action for: {}"
 msgstr "Scegli l'azione per: {}"
@@ -63,10 +64,10 @@ msgid "Could not load program content"
 msgstr "Impossibile caricare il contenuto del programma"
 
 msgid "Crime"
-msgstr "Crimine"
+msgstr "Crime"
 
 msgid "Crime Investigations"
-msgstr "Indagini sulla criminalità"
+msgstr "Indagini criminali"
 
 msgid "Default Folder"
 msgstr "Cartella predefinita"
@@ -78,22 +79,22 @@ msgid "Documentaries"
 msgstr "Documentari"
 
 msgid "Download"
-msgstr "Scaricamento"
+msgstr "Scarica"
 
 msgid "Download Manager"
-msgstr "Scarica Gestore"
+msgstr "Download Manager"
 
 msgid "Download started: {}"
-msgstr "Download iniziato: {}"
+msgstr "Download avviato: {}"
 
 msgid "Download stopped: {}"
 msgstr "Download interrotto: {}"
 
 msgid "Enter search query"
-msgstr "Inserisci la query di ricerca"
+msgstr "Cosa vuoi cercare?"
 
 msgid "Entertainment"
-msgstr "Divertimento"
+msgstr "Intrattenimento"
 
 msgid "Error adding download"
 msgstr "Errore durante l'aggiunta del download"
@@ -105,10 +106,10 @@ msgid "Error loading A-Z programs: {}"
 msgstr "Errore durante il caricamento dei programmi dalla A alla Z: {}"
 
 msgid "Error loading archive data"
-msgstr "Errore durante il caricamento dei dati dell'archivio"
+msgstr "Errore durante il caricamento dei dati di archivio"
 
 msgid "Error loading archive data: {}"
-msgstr "Errore durante il caricamento dei dati di archivio: {}"
+msgstr "Errore durante il caricamento dei dati dell'archivio: {}"
 
 msgid "Error loading content from API"
 msgstr "Errore durante il caricamento del contenuto dall'API"
@@ -129,10 +130,10 @@ msgid "Error loading video page"
 msgstr "Errore durante il caricamento della pagina video"
 
 msgid "Error loading videos:"
-msgstr "Errore durante il caricamento dei video:"
+msgstr "Errore durante il caricamento dei video: "
 
 msgid "Error parsing content"
-msgstr "Errore durante l'analisi del contenuto"
+msgstr "Errore durante l'analisi dei contenuti"
 
 msgid "Error parsing data"
 msgstr "Errore durante l'analisi dei dati"
@@ -141,34 +142,34 @@ msgid "Error parsing video data: {}"
 msgstr "Errore durante l'analisi dei dati video: {}"
 
 msgid "Error playing file: {}"
-msgstr "Errore durante la riproduzione del file: {}"
+msgstr "Errore durante la riproduzione: {}"
 
 msgid "Error playing stream: {}"
-msgstr "Errore durante la riproduzione dello streaming: {}"
+msgstr "Errore durante la riproduzione: {}"
 
 msgid "Error playing video:"
-msgstr "Errore durante la riproduzione del video:"
+msgstr "Errore durante la riproduzione del video: "
 
 msgid "Error processing archive"
-msgstr "Errore nell'elaborazione dell'archivio"
+msgstr "Errore durante l'elaborazione dell'archivio"
 
 msgid "Error processing thematic content"
 msgstr "Errore nell'elaborazione del contenuto tematico"
 
 msgid "Error starting plugin"
-msgstr "Errore durante l'avvio del plugin"
+msgstr "Errore nell'avvio del plugin"
 
 msgid "Error: Could not load news data"
 msgstr "Errore: impossibile caricare i dati delle notizie"
 
 msgid "Error: Download manager not available"
-msgstr "Errore: Gestione download non disponibile"
+msgstr "Errore: Download manager non disponibile"
 
 msgid "Exclusive Programs"
 msgstr "Programmi esclusivi"
 
 msgid "Extracting video URL..."
-msgstr "Estrazione dell'URL del video in corso..."
+msgstr "Estrazione dell'URL del video..."
 
 msgid "File not found: {}"
 msgstr "File non trovato: {}"
@@ -180,37 +181,37 @@ msgid "Found {0} programs for: {1}"
 msgstr "Trovati {0} programmi per: {1}"
 
 msgid "Free Space: {free} of {total}"
-msgstr "Spazio libero: {libero} di {totale}"
+msgstr "Spazio libero: {free} di {total}"
 
 msgid "Games & Quizzes"
-msgstr "Giochi e quiz"
+msgstr "Giochi e Quiz"
 
 msgid "HDD Drive"
 msgstr "Unità HDD"
 
 msgid "History & Art"
-msgstr "Storia e arte"
+msgstr "Storia e Arte"
 
 msgid "Initializing..."
-msgstr "Inizializzazione..."
+msgstr "Inizializzazione in corso..."
 
 msgid "International Series"
-msgstr "Serie Internazionale"
+msgstr "Serie Internazionali"
 
 msgid "Invalid video URL detected"
 msgstr "Rilevato URL video non valido"
 
 msgid "Italian Series"
-msgstr "Serie Italiana"
+msgstr "Serie Italiane"
 
 msgid "Kids"
-msgstr "Bambini"
+msgstr "Ragazzi"
 
 msgid "Learning"
 msgstr "Apprendimento"
 
 msgid "Lifestyle"
-msgstr "Stile di vita"
+msgstr "Lifestyle"
 
 msgid "Live Radio"
 msgstr "Radio in diretta"
@@ -222,7 +223,7 @@ msgid "Loading all programs..."
 msgstr "Caricamento di tutti i programmi..."
 
 msgid "Loading all videos... Please wait"
-msgstr "Caricamento di tutti i video... Attendi prego"
+msgstr "Caricamento di tutti i video in corso... Attendi"
 
 msgid "Loading archive data..."
 msgstr "Caricamento dati archivio..."
@@ -231,19 +232,19 @@ msgid "Loading archive..."
 msgstr "Caricamento archivio..."
 
 msgid "Loading complete! Select an option"
-msgstr "Caricamento completato! Seleziona un'opzione"
+msgstr "Caricamento completato"
 
 msgid "Loading data... Please wait"
-msgstr "Caricamento dati... Attendere prego"
+msgstr "Caricamento dati in corso... Attendi"
 
 msgid "Loading news categories..."
-msgstr "Caricamento delle categorie di notizie..."
+msgstr "Caricamento categorie di notizie..."
 
 msgid "Loading news items..."
 msgstr "Caricamento notizie..."
 
 msgid "Loading on-air programs..."
-msgstr "Caricamento programmi in onda..."
+msgstr "Caricamento dei programmi in onda..."
 
 msgid "Loading program data"
 msgstr "Caricamento dei dati del programma"
@@ -264,13 +265,13 @@ msgid "Music & Theater"
 msgstr "Musica e teatro"
 
 msgid "Music Classic"
-msgstr "Musica classica"
+msgstr "Musica Classica"
 
 msgid "Network Storage"
 msgstr "Archiviazione di rete"
 
 msgid "News & Documentaries"
-msgstr "Notizie e documentari"
+msgstr "News e Documentari"
 
 msgid "News Categories"
 msgstr "Categorie di notizie"
@@ -306,16 +307,16 @@ msgid "No episodes available"
 msgstr "Nessun episodio disponibile"
 
 msgid "No items available"
-msgstr "Nessun articolo disponibile"
+msgstr "Nessun elemento disponibile"
 
 msgid "No items found"
-msgstr "Nessun articolo trovato"
+msgstr "Nessun elemento trovato"
 
 msgid "No items found in this archive"
 msgstr "Nessun elemento trovato in questo archivio"
 
 msgid "No items found in this category"
-msgstr "Nessun articolo trovato in questa categoria"
+msgstr "Nessun elemento trovato in questa categoria"
 
 msgid "No main theme found"
 msgstr "Nessun tema principale trovato"
@@ -327,25 +328,25 @@ msgid "No program categories available"
 msgstr "Nessuna categoria di programma disponibile"
 
 msgid "No programs available for this day"
-msgstr "Nessun programma disponibile per questa giornata"
+msgstr "Nessun programma disponibile per questo giorno"
 
 msgid "No programs currently on air"
 msgstr "Nessun programma attualmente in onda"
 
 msgid "No programs found for:"
-msgstr "Nessun programma trovato per:"
+msgstr "Nessun programma trovato per: "
 
 msgid "No programs found in A-Z list"
-msgstr "Nessun programma trovato nell'elenco A-Z"
+msgstr "Nessun programma trovato nell'elenco dalla A alla Z"
 
 msgid "No sports categories available"
 msgstr "Nessuna categoria sportiva disponibile"
 
 msgid "No stream URL available"
-msgstr "Nessun URL dello streaming disponibile"
+msgstr "Nessun URL di streaming disponibile"
 
 msgid "No video URL available"
-msgstr "Nessun URL del video disponibile"
+msgstr "Nessun url video disponibile"
 
 msgid "No video URL found in the response"
 msgstr "Nessun URL video trovato nella risposta"
@@ -363,7 +364,7 @@ msgid "On Air Programs"
 msgstr "Programmi in onda"
 
 msgid "On Demand"
-msgstr "Su richiesta"
+msgstr "On Demand"
 
 msgid "Originals"
 msgstr "Originali"
@@ -375,61 +376,61 @@ msgid "Page with duplicate"
 msgstr "Pagina con duplicato"
 
 msgid "Pagination not supported for this archive"
-msgstr "Paginazione non supportata per questo archivio"
+msgstr "La paginazione non è supportata per questo archivio"
 
 msgid "Play"
-msgstr "Giocare"
+msgstr "Guarda"
 
 msgid "Play & Download"
-msgstr "Gioca e scarica"
+msgstr "Guarda e scarica"
 
 msgid "Play/pause not supported for this stream"
-msgstr "La riproduzione/pausa non è supportata per questo streaming"
+msgstr "Riproduzione/pausa non supportata per questo flusso"
 
 msgid "Program list is still loading. Please wait..."
-msgstr "L'elenco dei programmi è ancora in caricamento. Attendere prego..."
+msgstr "L'elenco dei programmi è ancora in fase di caricamento. Attendi..."
 
 msgid "Programs"
 msgstr "Programmi"
 
 msgid "Query too short (min 3 characters)"
-msgstr "Query troppo breve (minimo 3 caratteri)"
+msgstr "Testo troppo corto (minimo 3 caratteri)"
 
 msgid "Radio Programs A-Z"
-msgstr "Programmi radiofonici dalla A alla Z"
+msgstr "A-Z Programmi Radio"
 
 msgid "Rai News"
-msgstr ""
+msgstr "Rai News"
 
 msgid "Rai Play Live"
-msgstr "Rai Gioca in diretta"
+msgstr "Rai Play Diretta TV"
 
 msgid "Rai Play Live Radio"
-msgstr "Rai Play in diretta radiofonica"
+msgstr "Rai Play Radio in diretta"
 
 msgid "Rai Play Main"
 msgstr "Rai Play Principale"
 
 msgid "Rai Play On Demand"
-msgstr ""
+msgstr "Rai Play On Demand"
 
 msgid "Rai Play Programs"
-msgstr "Programmi Rai Play"
+msgstr "Rai Play Programmi"
 
 msgid "Rai Play Replay TV"
-msgstr "Rai Play Replay Tv"
+msgstr "Rai Play Replay TV"
 
 msgid "Rai Play Replay:"
-msgstr "Rai Play in replica:"
+msgstr "Rai Play Replay:"
 
 msgid "Rai Play Search"
-msgstr "Ricerca Rai Play"
+msgstr "Cerca su Rai Play"
 
 msgid "Rai Sport"
-msgstr ""
+msgstr "Rai Sport"
 
 msgid "Rai Sport - Categories"
-msgstr "Rai Sport – Categorie"
+msgstr "Rai Sport - Categorie"
 
 msgid "Rai Sport - Subcategories"
 msgstr "Rai Sport - Sottocategorie"
@@ -438,97 +439,97 @@ msgid "RaiPlay Settings"
 msgstr "Impostazioni RaiPlay"
 
 msgid "Remove"
-msgstr "Rimuovere"
+msgstr "Rimuovi"
 
 msgid "Remove download: {}?"
-msgstr "Rimuovere il download: {}?"
+msgstr "Rimuovere download: {}?"
 
 msgid "Removed from queue: {}"
 msgstr "Rimosso dalla coda: {}"
 
 msgid "Replay TV"
-msgstr "Riproduci la TV"
+msgstr "Replay TV"
 
 msgid "Search"
 msgstr "Ricerca"
 
 msgid "Search error. Please try again."
-msgstr "Errore di ricerca. Per favore riprova."
+msgstr "Errore di ricerca. Riprova."
 
 msgid "Searching through programs..."
-msgstr "Ricerca tra i programmi..."
+msgstr "Ricerca nei programmi..."
 
 msgid "Select a category"
-msgstr "Seleziona una categoria"
+msgstr "Scegli una categoria"
 
 msgid "Select a video"
-msgstr "Seleziona un video"
+msgstr "Scegli un video"
 
 msgid "Select block"
-msgstr "Seleziona blocco"
+msgstr "Scegli una sezione"
 
 msgid "Select category"
-msgstr "Seleziona categoria"
+msgstr "Scegli una categoria"
 
 msgid "Select channel"
-msgstr "Seleziona canale"
+msgstr "Scegli il canale"
 
 msgid "Select content set"
-msgstr "Seleziona il set di contenuti"
+msgstr "Scegli una sezione"
 
 msgid "Select date"
-msgstr "Seleziona la data"
+msgstr "Scegli la data"
 
 msgid "Select edition"
-msgstr "Seleziona edizione"
+msgstr "Scegli un'edizione"
 
 msgid "Select episode"
 msgstr "Seleziona episodio"
 
 msgid "Select item"
-msgstr "Seleziona elemento"
+msgstr "Scegli un titolo"
 
 msgid "Select letter"
-msgstr "Seleziona la lettera"
+msgstr "Scegli la lettera"
 
 msgid "Select program"
-msgstr "Seleziona il programma"
+msgstr "Scegli un programma"
 
 msgid "Select program to watch"
-msgstr "Seleziona il programma da guardare"
+msgstr "Scegli il programma da guardare"
 
 msgid "Select subcategory"
-msgstr "Seleziona sottocategoria"
+msgstr "Scegli una sottocategoria"
 
 msgid "Select video"
-msgstr "Seleziona video"
+msgstr "Scegli un video"
 
 msgid "Society & Culture"
-msgstr "Società e cultura"
+msgstr "Società e Cultura"
 
 msgid "Sports"
 msgstr "Sport"
 
 msgid "Start"
-msgstr "Inizio"
+msgstr "Avvia"
 
 msgid "Stop"
-msgstr "Fermare"
+msgstr "Ferma"
 
 msgid "Stop the download first before removing"
-msgstr "Interrompi il download prima di rimuoverlo"
+msgstr "Ferma il download prima di rimuoverlo"
 
 msgid "Sustainability"
 msgstr "Sostenibilità"
 
 msgid "TGR and Special Programs"
-msgstr "TGR e Programmi Speciali"
+msgstr "TGR e programmi speciali"
 
 msgid "TV News"
-msgstr "Notizie televisive"
+msgstr "Telegiornali"
 
 msgid "TV Programs A-Z"
-msgstr "Programmi TV dalla A alla Z"
+msgstr "A-Z Programmi TV"
 
 msgid "Talk Shows"
 msgstr "Talk show"
@@ -540,7 +541,7 @@ msgid "Teens"
 msgstr "Adolescenti"
 
 msgid "Temporary"
-msgstr "Temporaneo"
+msgstr "Temporanea"
 
 msgid "Test download added to queue"
 msgstr "Download di prova aggiunto alla coda"
@@ -548,11 +549,15 @@ msgstr "Download di prova aggiunto alla coda"
 msgid "Test download failed"
 msgstr "Download di prova non riuscito"
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
-msgstr "Totale: {totale} | Attivo: {attivo} | In coda: {in coda} | Completato: {completato} | Errori: {errori}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
+msgstr ""
+"Totale: {total} | Attivo: {active} | In coda: {queued} | Completato: "
+"{completed} | Errori: {errors}"
 
 msgid "Travel & Adventure"
-msgstr "Viaggi e avventure"
+msgstr "Viaggi e avventura"
 
 msgid "USB Drive"
 msgstr "Unità USB"
@@ -573,13 +578,237 @@ msgid "Video URL not found"
 msgstr "URL del video non trovato"
 
 msgid "Video not available"
-msgstr "Filmato non disponibile"
+msgstr "Video non disponibile"
 
 msgid "View Full Archive"
 msgstr "Visualizza l'archivio completo"
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
 msgstr "BENVENUTI SU RAI PLAY PLUGIN BY LULULLA"
+
+msgid "Downloads"
+msgstr "Download Manager"
+
+msgid "Select"
+msgstr "Seleziona"
+
+msgid "Select all"
+msgstr "Seleziona tutti"
+
+msgid "Deselect all"
+msgstr "Deseleziona tutti"
+
+msgid "Download ({})"
+msgstr "Scarica selezionati ({})"
+
+msgid "Download all"
+msgstr "Scarica tutti"
+
+msgid "{} selected"
+msgstr "{} selezionati"
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr "Aggiungere {} episodi selezionati alla coda download?"
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+"Nessun episodio selezionato.\n"
+"Aggiungere TUTTI i {} episodi di questa lista alla coda download?"
+
+msgid "Adding {}/{}: {}"
+msgstr "Aggiunta {}/{}: {}"
+
+msgid "Added to download queue: {}"
+msgstr "Aggiunti alla coda download: {}"
+
+msgid "Already in queue: {}"
+msgstr "Già in coda: {}"
+
+msgid "Errors: {}"
+msgstr "Errori: {}"
+
+msgid "Open the Download Manager now?"
+msgstr "Aprire ora il Download Manager?"
+
+msgid "Downloads start one at a time, automatically."
+msgstr "I download partono uno alla volta, in automatico."
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr "Seleziona / deseleziona questo episodio  [GIALLO]"
+
+msgid "Select all episodes  [BLUE]"
+msgstr "Seleziona tutti gli episodi  [BLU]"
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr "Scarica i {} episodi selezionati  [VERDE]"
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr "Scarica TUTTI gli episodi della lista  [VERDE]"
+
+msgid "Open Download Manager  [RED]"
+msgstr "Apri Download Manager  [ROSSO]"
+
+msgid "How does multiple download work?  [HELP]"
+msgstr "Come funziona il download multiplo?  [HELP]"
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr "DOWNLOAD MULTIPLO - come funziona"
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr "1. GIALLO: seleziona / deseleziona l'episodio sotto il cursore"
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr "   (compare la spunta e il cursore passa al successivo)"
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr "2. BLU: seleziona o deseleziona tutti gli episodi"
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr "3. VERDE: mette in coda download gli episodi selezionati"
+
+msgid "   (nothing selected = the whole list)"
+msgstr "   (nessuno selezionato = tutta la lista)"
+
+msgid "4. RED: open the Download Manager"
+msgstr "4. ROSSO: apre il Download Manager"
+
+msgid "The same functions are in the OK menu."
+msgstr "Le stesse funzioni sono anche nel menu del tasto OK."
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+"OK: avvia / pausa    VERDE: avvia / ferma    GIALLO: rimuovi    EXIT: "
+"indietro"
+
+msgid "OK / EXIT: close"
+msgstr "OK / EXIT: chiudi"
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr ""
+"Download multiplo: GIALLO seleziona - BLU tutti - VERDE scarica - HELP guida"
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr "OK: apri    EXIT: indietro    INFO: informazioni"
+
+msgid "Content no longer available on RaiPlay"
+msgstr "Contenuto non più disponibile su RaiPlay"
+
+msgid "Rai server not available (error {})"
+msgstr "Server Rai non disponibile (errore {})"
+
+msgid "Rai server not responding, try again later"
+msgstr "Il server Rai non risponde, riprova più tardi"
+
+msgid "Error loading videos: "
+msgstr "Errore durante il caricamento dei video: "
+
+msgid "Error playing video: "
+msgstr "Errore durante la riproduzione del video: "
+
+msgid "No programs found for: "
+msgstr "Nessun programma trovato per: "
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+"Aggiunto alla coda di download: {}\n"
+"Download totali: {}"
+
+msgid "Cannot remove active download. Stop it first."
+msgstr "Impossibile rimuovere il download attivo. Interromperlo prima."
+
+msgid "Could not retrieve video URL"
+msgstr "Impossibile recuperare l'URL del video"
+
+msgid "Download removed"
+msgstr "Download rimosso"
+
+msgid "Functionality not yet implemented"
+msgstr "Funzionalità non ancora implementata"
+
+msgid "Getting the list, please wait ..."
+msgstr "Caricamento elenco, attendere..."
+
+msgid "Invalid category"
+msgstr "Categoria non valida"
+
+msgid "No seasons available"
+msgstr "Nessuna stagione disponibile"
+
+msgid "Please select ..."
+msgstr "Seleziona..."
+
+msgid "Regional TGR"
+msgstr "TGR Regionali"
+
+msgid "Select season"
+msgstr "Scegli la stagione"
+
+msgid "TV news - %s"
+msgstr "Telegiornali - %s"
+
+msgid "Video not available or invalid URL"
+msgstr "Video non disponibile o URL non valido"
+
+msgid "Choose a title"
+msgstr "Scegli un titolo"
+
+msgid "Choose from the list"
+msgstr "Scegli dalla lista"
+
+msgid "Debug log"
+msgstr "Log di debug"
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+"Scrive i messaggi di debug nel log (telnet). Lascialo spento se non serve."
+
+msgid "Downloading"
+msgstr "In download"
+
+msgid "Queued"
+msgstr "In coda"
+
+msgid "Paused"
+msgstr "In pausa"
+
+msgid "Completed"
+msgstr "Completato"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "Waiting"
+msgstr "In attesa"
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr "Ti piace RaiPlay? Offrimi un caffè"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "For Families & Kids"
+msgstr "Per famiglie e bambini"
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr "SINISTRA / DESTRA: cambia    VERDE: salva    ROSSO / EXIT: annulla"
+
+msgid "Rai Play Replay: "
+msgstr "Rai Play Replay: "
+
+msgid "RaiPlay"
+msgstr "RaiPlay"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Soap Operas"
+msgstr "Soap opera"
 
 #~ msgid "Download removed: {str(item['title'])}"
 #~ msgstr "Download rimosso: {str(item['title'])}"

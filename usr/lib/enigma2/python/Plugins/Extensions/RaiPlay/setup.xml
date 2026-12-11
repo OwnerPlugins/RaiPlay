@@ -1,6 +1,6 @@
 <setupxml>
     <setup key="RaiPlaySettings" title="RaiPlay Settings">
         <item level="0" text="Default Folder" description="Default folder for opening and saving Movie files">config.plugins.raiplay.lastdir</item>
-        <item level="0" text="Active Debug" description="Activate Debug for messages developer.">config.plugins.raiplay.debug</item>
+        <item level="0" text="Debug log" description="Write debug messages to the log (telnet). Keep it off unless needed.">config.plugins.raiplay.debug</item>
     </setup>
 </setupxml>

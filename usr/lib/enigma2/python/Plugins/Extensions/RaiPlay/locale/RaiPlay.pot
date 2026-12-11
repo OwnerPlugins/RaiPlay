@@ -1,8 +1,6 @@
-# RaiPlay translations
-# Copyright (C) 2025 Lululla Team
-# This file is distributed under the same license as the Lululla package.
-# [lululla] <ekekaz@gmail.com>, 2025.
 #
+msgid ""
+msgstr "Project-Id-Version: RaiPlay 2.0\n"
 
 msgid "A-Z All Programs"
 msgstr ""
@@ -535,7 +533,9 @@ msgstr ""
 msgid "Test download failed"
 msgstr ""
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
 msgstr ""
 
 msgid "Travel & Adventure"
@@ -566,4 +566,223 @@ msgid "View Full Archive"
 msgstr ""
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
+msgstr ""
+
+msgid "Download removed: {str(item['title'])}"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Deselect all"
+msgstr ""
+
+msgid "Download ({})"
+msgstr ""
+
+msgid "Download all"
+msgstr ""
+
+msgid "{} selected"
+msgstr ""
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr ""
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+
+msgid "Adding {}/{}: {}"
+msgstr ""
+
+msgid "Added to download queue: {}"
+msgstr ""
+
+msgid "Already in queue: {}"
+msgstr ""
+
+msgid "Errors: {}"
+msgstr ""
+
+msgid "Open the Download Manager now?"
+msgstr ""
+
+msgid "Downloads start one at a time, automatically."
+msgstr ""
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr ""
+
+msgid "Select all episodes  [BLUE]"
+msgstr ""
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr ""
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr ""
+
+msgid "Open Download Manager  [RED]"
+msgstr ""
+
+msgid "How does multiple download work?  [HELP]"
+msgstr ""
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr ""
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr ""
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr ""
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr ""
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr ""
+
+msgid "   (nothing selected = the whole list)"
+msgstr ""
+
+msgid "4. RED: open the Download Manager"
+msgstr ""
+
+msgid "The same functions are in the OK menu."
+msgstr ""
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+
+msgid "OK / EXIT: close"
+msgstr ""
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr ""
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr ""
+
+msgid "Content no longer available on RaiPlay"
+msgstr ""
+
+msgid "Rai server not available (error {})"
+msgstr ""
+
+msgid "Rai server not responding, try again later"
+msgstr ""
+
+msgid "Error loading videos: "
+msgstr ""
+
+msgid "Error playing video: "
+msgstr ""
+
+msgid "No programs found for: "
+msgstr ""
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+
+msgid "Cannot remove active download. Stop it first."
+msgstr ""
+
+msgid "Could not retrieve video URL"
+msgstr ""
+
+msgid "Download removed"
+msgstr ""
+
+msgid "Functionality not yet implemented"
+msgstr ""
+
+msgid "Getting the list, please wait ..."
+msgstr ""
+
+msgid "Invalid category"
+msgstr ""
+
+msgid "No seasons available"
+msgstr ""
+
+msgid "Please select ..."
+msgstr ""
+
+msgid "Regional TGR"
+msgstr ""
+
+msgid "Select season"
+msgstr ""
+
+msgid "TV news - %s"
+msgstr ""
+
+msgid "Video not available or invalid URL"
+msgstr ""
+
+msgid "Choose a title"
+msgstr ""
+
+msgid "Choose from the list"
+msgstr ""
+
+msgid "Debug log"
+msgstr ""
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+
+msgid "Downloading"
+msgstr ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "For Families & Kids"
+msgstr ""
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr ""
+
+msgid "Rai Play Replay: "
+msgstr ""
+
+msgid "RaiPlay"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Soap Operas"
 msgstr ""

@@ -4,6 +4,7 @@
 # 30.03.2024
 # a common tips used from Lululla
 
+from .logger import print  # noqa: A004 - log only if debug is on
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 from urllib.request import urlopen

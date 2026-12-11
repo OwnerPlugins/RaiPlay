@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from .logger import print  # noqa: A004 - log only if debug is on
 import json
 import math
 import time
@@ -20,7 +21,7 @@ from . import _
 #########################################################
 #                                                       #
 #  Rai Play Download Manager Module                     #
-#  Version: 1.9                                         #
+#  Version: 2.0                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #
@@ -159,7 +160,7 @@ class RaiPlayDownloadManager:
                 print(
                     "[DOWNLOAD MANAGER] Error creating movie directory: {}".format(e))
         # Configuration
-        self.max_concurrent = 2
+        self.max_concurrent = 1  # one download at a time
         self.worker = None
         self.running = False
 
@@ -189,14 +190,96 @@ class RaiPlayDownloadManager:
             # self.worker.join(timeout=5)
             self.worker = None
 
-    def add_download(self, title, url, quality="best"):
-        """Add a new download to queue"""
+    def is_in_queue(self, url, title=None):
+        """True if the same episode (url and, if given, title) is already
+        queued and not in error state."""
+        if not url:
+            return False
+        for item in self.download_queue:
+            if item.get('status') == 'error':
+                continue
+            if url not in (item.get('original_url'), item.get('url')):
+                continue
+            if title is None or item.get('title') == title:
+                return True
+        return False
+
+    def _new_download_id(self):
+        """Unique id even when many items are added in the same ms."""
+        base = int(time.time() * 1000)
+        used = set(str(i.get('id')) for i in self.download_queue)
+        while str(base) in used:
+            base += 1
+        return str(base)
+
+    def _unique_file_path(self, clean_title, extension):
+        """Avoid two queue entries writing to the same file."""
+        used = set(i.get('file_path') for i in self.download_queue)
+        file_path = join(self.download_dir, clean_title + extension)
+        n = 2
+        while file_path in used or exists(file_path):
+            file_path = join(
+                self.download_dir, "{}_{}{}".format(clean_title, n, extension))
+            n += 1
+        return file_path
+
+    def _resolve_late(self, url):
+        """Find the real video link of a queued item (json page,
+        relinker or html page)."""
+        def is_media(u):
+            low = (u or "").lower()
+            return any(k in low for k in (
+                ".mp4", ".m3u8", "relinker", "mediapolis", "manifest"))
+
+        real = url
+        # RaiPlay .html pages have a .json twin with the video link
+        if not is_media(real) and "raiplay.it" in real and ".html" in real:
+            twin = real.split("?")[0].replace(".html", ".json")
+            real = self._video_url_from_page_json(twin) or real
+        real = self.get_real_video_url(real)
+        if not is_media(real) and real.startswith("http"):
+            try:
+                from .plugin import extract_real_video_url
+                page = extract_real_video_url(real)
+                if page:
+                    real = self.get_real_video_url(page)
+            except Exception as e:
+                print("[DOWNLOAD] Error resolving page {}: {}".format(real, e))
+        print("[DOWNLOAD] Resolved: {} -> {}".format(url, real))
+        return real
+
+    def start_next_queued(self):
+        """Sequential queue: start the next 'queued' item only when
+        nothing else is downloading. Returns the started item or None."""
+        if self.get_active_count() > 0:
+            return None
+        for item in self.download_queue:
+            if item.get('status') == 'queued':
+                print("[DOWNLOAD] Sequential queue -> next: {}".format(item['title']))
+                self.start_download(item)
+                if item.get('status') == 'error':
+                    continue    # bad URL: skip it, try the next one
+                return item
+        return None
+
+    def add_download(self, title, url, quality="best", notify=True,
+                     status='paused', resolve=True):
+        """Add a new download to queue.
+
+        notify=False suppresses the per-item MessageBox (batch mode).
+        status='queued' puts it in the sequential queue (one at a time,
+        started automatically by start_next_queued).
+        """
         try:
             print(f"[DOWNLOAD] Adding download: {title}")
 
-            final_url = self.get_real_video_url(url)
+            # resolve=False (batch): no network now. The real video link
+            # is fetched when the item's turn comes (start_download):
+            # adding 30+ episodes is instant, Rai is not hammered with
+            # relinker requests and tokens cannot expire in the queue.
+            final_url = self.get_real_video_url(url) if resolve else url
             clean_title = self._clean_filename(title)
-            download_id = str(int(time.time() * 1000))
+            download_id = self._new_download_id()
 
             # Determine file extension based on URL type
             if '.m3u8' in final_url:
@@ -206,7 +289,7 @@ class RaiPlayDownloadManager:
                 extension = ".mp4"  # Default for direct streams
                 print("[DOWNLOAD] Direct stream - will use wget")
 
-            file_path = join(self.download_dir, f"{clean_title}{extension}")
+            file_path = self._unique_file_path(clean_title, extension)
 
             download_item = {
                 'id': download_id,
@@ -215,7 +298,7 @@ class RaiPlayDownloadManager:
                 'url': final_url,
                 'original_url': url,
                 'quality': quality,
-                'status': 'paused',
+                'status': status,
                 'progress': 0,
                 'file_path': file_path,
                 'file_size': 0,
@@ -225,17 +308,18 @@ class RaiPlayDownloadManager:
                 'added_time': time.time(),
                 'start_time': None,
                 'end_time': None,
-                'extension': extension
+                'extension': extension,
+                'resolved': bool(resolve)
             }
 
             self.download_queue.append(download_item)
-            self.save_downloads()
-
-            self.session.open(
-                MessageBox,
-                f"📥 Added to queue: {title}",
-                MessageBox.TYPE_INFO,
-                timeout=3)
+            if notify:
+                self.save_downloads()
+                self.session.open(
+                    MessageBox,
+                    _("Added to queue: {}").format(title),
+                    MessageBox.TYPE_INFO,
+                    timeout=3)
 
             print("[DOWNLOAD] Successfully added: {}".format(title))
             print("[DOWNLOAD] Stream type: {}".format(
@@ -245,11 +329,12 @@ class RaiPlayDownloadManager:
 
         except Exception as e:
             print("[DOWNLOAD] Error adding download: {}".format(e))
-            self.session.open(
-                MessageBox,
-                _("Error adding download"),
-                MessageBox.TYPE_ERROR,
-                timeout=5)
+            if notify:
+                self.session.open(
+                    MessageBox,
+                    _("Error adding download"),
+                    MessageBox.TYPE_ERROR,
+                    timeout=5)
             import traceback
             traceback.print_exc()
             return None
@@ -387,6 +472,10 @@ class RaiPlayDownloadManager:
 
         try:
             print(f"[DOWNLOAD] Starting download: {item['title']}")
+            if not item.get('resolved', True):
+                item['url'] = self._resolve_late(item.get('original_url') or item['url'])
+                item['resolved'] = True
+                self.save_downloads()
             final_url = item['url']
 
             # CRITICAL CHECK: Ensure it's a valid video URL
@@ -879,11 +968,37 @@ class RaiPlayDownloadManager:
             print(f"[DOWNLOAD] Error processing HLS master playlist: {e}")
             return master_url
 
+    def _video_url_from_page_json(self, url):
+        """Episode JSON page -> video.content_url (relinker)."""
+        try:
+            if url.startswith("/"):
+                url = "https://www.raiplay.it" + url
+            r = requests.get(url, headers={"User-Agent": USER_AGENT,
+                                           "Referer": "https://www.raiplay.it/"},
+                             timeout=15, verify=False)
+            r.raise_for_status()
+            data = r.json()
+            video = data.get("video") or {}
+            link = (video.get("content_url") or data.get("video_url") or
+                    data.get("content_url") or "")
+            if link:
+                print("[DOWNLOAD] Page JSON -> video: {}".format(link))
+                return link
+            print("[DOWNLOAD] No video link in page JSON: {}".format(url))
+        except Exception as e:
+            print("[DOWNLOAD] Page JSON error {}: {}".format(url, e))
+        return None
+
     def get_real_video_url(self, url):
         """
         Extract the actual video URL from RaiPlay's relinker service.
         """
         print(f"[DOWNLOAD] Processing URL through relinker: {url}")
+
+        # RaiPlay episode page (.json): read the real video link from it
+        if "relinkerServlet" not in url and (
+                url.endswith(".json") or "?json" in url or ".json?" in url):
+            url = self._video_url_from_page_json(url) or url
 
         # If it's not a relinker URL, use it as-is
         if "relinkerServlet" not in url:
@@ -1263,6 +1378,12 @@ class RaiPlayDownloadTask(Task):
                 "[RAIPLAY TASK] Error in completion handler: {}".format(completion_error))
             self.download_handler.update_download_status(
                 self.unique_download_id, "error", 0)
+
+        # sequential queue: one finished (or failed) -> start the next one
+        try:
+            self.download_handler.start_next_queued()
+        except Exception as e:
+            print("[RAIPLAY TASK] start_next_queued error: {}".format(e))
 
 
 def convert_size(size_bytes):

@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: RaiPlay\n"
+"Project-Id-Version: RaiPlay 2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-27 21:47+0000\n"
-"Last-Translator:  <EMAIL@ADDRESS>\n"
+"Last-Translator: <EMAIL@ADDRESS>\n"
 "Language-Team: Russian <gnu@d07.ru>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -548,8 +548,12 @@ msgstr "Тестовая загрузка добавлена ​​в очере
 msgid "Test download failed"
 msgstr "Тестовая загрузка не удалась"
 
-msgid "Total: {total} | Active: {active} | Queued: {queued} | Completed: {completed} | Errors: {errors}"
-msgstr "Итого: {всего} | Активен: {активен} | В очереди: {в очереди} | Завершено: {завершено} | Ошибки: {ошибки}"
+msgid ""
+"Total: {total} | Active: {active} | Queued: {queued} | Completed: "
+"{completed} | Errors: {errors}"
+msgstr ""
+"Итого: {всего} | Активен: {активен} | В очереди: {в очереди} | Завершено: "
+"{завершено} | Ошибки: {ошибки}"
 
 msgid "Travel & Adventure"
 msgstr "Путешествия и приключения"
@@ -580,6 +584,230 @@ msgstr "Посмотреть полный архив"
 
 msgid "WELCOME TO RAI PLAY PLUGINS BY LULULLA"
 msgstr "ДОБРО ПОЖАЛОВАТЬ В ПЛАГИНЫ RAI PLAY ОТ LULULLA"
+
+msgid "Downloads"
+msgstr "Менеджер загрузок"
+
+msgid "Select"
+msgstr ""
+
+msgid "Select all"
+msgstr "Отметить все"
+
+msgid "Deselect all"
+msgstr "Снять все отметки"
+
+msgid "Download ({})"
+msgstr "Скачать ({})"
+
+msgid "Download all"
+msgstr "Скачать все"
+
+msgid "{} selected"
+msgstr "Отмечено: {}"
+
+msgid "Add {} selected episodes to the download queue?"
+msgstr "Добавить {} отмеченных эпизодов в очередь загрузки?"
+
+msgid ""
+"No episode selected.\n"
+"Add ALL {} episodes of this list to the download queue?"
+msgstr ""
+"Эпизоды не отмечены.\n"
+"Добавить ВСЕ {} эпизодов этого списка в очередь загрузки?"
+
+msgid "Adding {}/{}: {}"
+msgstr "Добавление {}/{}: {}"
+
+msgid "Added to download queue: {}"
+msgstr "Добавлено в очередь загрузки: {}"
+
+msgid "Already in queue: {}"
+msgstr "Уже в очереди: {}"
+
+msgid "Errors: {}"
+msgstr "Ошибки: {}"
+
+msgid "Open the Download Manager now?"
+msgstr "Открыть менеджер загрузок сейчас?"
+
+msgid "Downloads start one at a time, automatically."
+msgstr "Загрузки запускаются по одной, автоматически."
+
+msgid "Select / deselect this episode  [YELLOW]"
+msgstr "Отметить / снять отметку с эпизода  [ЖЁЛТАЯ]"
+
+msgid "Select all episodes  [BLUE]"
+msgstr "Отметить все эпизоды  [СИНЯЯ]"
+
+msgid "Download the {} selected episodes  [GREEN]"
+msgstr "Скачать {} отмеченных эпизодов  [ЗЕЛЁНАЯ]"
+
+msgid "Download ALL episodes of this list  [GREEN]"
+msgstr "Скачать ВСЕ эпизоды списка  [ЗЕЛЁНАЯ]"
+
+msgid "Open Download Manager  [RED]"
+msgstr "Открыть менеджер загрузок  [КРАСНАЯ]"
+
+msgid "How does multiple download work?  [HELP]"
+msgstr "Как работает множественная загрузка?  [ПОМОЩЬ]"
+
+msgid "MULTIPLE DOWNLOAD - how it works"
+msgstr "МНОЖЕСТВЕННАЯ ЗАГРУЗКА - как это работает"
+
+msgid "1. YELLOW: select / deselect the episode under the cursor"
+msgstr "1. ЖЁЛТАЯ: отметить / снять отметку с эпизода под курсором"
+
+msgid "   (a check box appears, the cursor moves to the next one)"
+msgstr "   (появляется отметка, курсор переходит к следующей)"
+
+msgid "2. BLUE: select or deselect all episodes of the list"
+msgstr "2. СИНЯЯ: отметить или снять отметку со всех эпизодов"
+
+msgid "3. GREEN: add the selected episodes to the download queue"
+msgstr "3. ЗЕЛЁНАЯ: добавить отмеченные эпизоды в очередь загрузки"
+
+msgid "   (nothing selected = the whole list)"
+msgstr "   (ничего не выбрано = весь список)"
+
+msgid "4. RED: open the Download Manager"
+msgstr "4. КРАСНАЯ: открыть менеджер загрузок"
+
+msgid "The same functions are in the OK menu."
+msgstr "Те же функции есть в меню OK."
+
+msgid ""
+"OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"
+msgstr ""
+"OK: старт / пауза    ЗЕЛЁНАЯ: старт / стоп    ЖЁЛТАЯ: удалить    EXIT: назад"
+
+msgid "OK / EXIT: close"
+msgstr "OK / EXIT: закрыть"
+
+msgid ""
+"Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"
+msgstr ""
+"Множественная загрузка: ЖЁЛТАЯ отметить - СИНЯЯ все - ЗЕЛЁНАЯ скачать - "
+"ПОМОЩЬ справка"
+
+msgid "OK: open    EXIT: back    INFO: plugin info"
+msgstr "OK: открыть    EXIT: назад    INFO: о плагине"
+
+msgid "Content no longer available on RaiPlay"
+msgstr "Контент больше не доступен на RaiPlay"
+
+msgid "Rai server not available (error {})"
+msgstr "Сервер Rai недоступен (ошибка {})"
+
+msgid "Rai server not responding, try again later"
+msgstr "Сервер Rai не отвечает, попробуйте позже"
+
+msgid "Error loading videos: "
+msgstr "Ошибка загрузки видео: "
+
+msgid "Error playing video: "
+msgstr "Ошибка воспроизведения видео: "
+
+msgid "No programs found for: "
+msgstr "Не найдено программ для: "
+
+msgid ""
+"Added to download queue: {}\n"
+"Total downloads: {}"
+msgstr ""
+
+msgid "Cannot remove active download. Stop it first."
+msgstr ""
+
+msgid "Could not retrieve video URL"
+msgstr ""
+
+msgid "Download removed"
+msgstr ""
+
+msgid "Functionality not yet implemented"
+msgstr ""
+
+msgid "Getting the list, please wait ..."
+msgstr ""
+
+msgid "Invalid category"
+msgstr ""
+
+msgid "No seasons available"
+msgstr ""
+
+msgid "Please select ..."
+msgstr ""
+
+msgid "Regional TGR"
+msgstr ""
+
+msgid "Select season"
+msgstr ""
+
+msgid "TV news - %s"
+msgstr ""
+
+msgid "Video not available or invalid URL"
+msgstr ""
+
+msgid "Choose a title"
+msgstr "Выберите название"
+
+msgid "Choose from the list"
+msgstr "Выберите из списка"
+
+msgid "Debug log"
+msgstr "Отладочный журнал"
+
+msgid "Write debug messages to the log (telnet). Keep it off unless needed."
+msgstr ""
+"Записывать отладочные сообщения в журнал (telnet). Включайте только при "
+"необходимости."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Completed"
+msgstr "Завершено"
+
+msgid "Do you like RaiPlay? Buy me a coffee"
+msgstr "Нравится RaiPlay? Угостите меня кофе"
+
+msgid "Downloading"
+msgstr "Загрузка"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "For Families & Kids"
+msgstr "Для семьи и детей"
+
+msgid "LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"
+msgstr ""
+"ВЛЕВО / ВПРАВО: изменить    ЗЕЛЁНАЯ: сохранить    КРАСНАЯ / EXIT: отмена"
+
+msgid "Paused"
+msgstr "Приостановлено"
+
+msgid "Queued"
+msgstr "В очереди"
+
+msgid "Rai Play Replay: "
+msgstr "Rai Play Повтор: "
+
+msgid "RaiPlay"
+msgstr "RaiPlay"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Soap Operas"
+msgstr "Мыльные оперы"
+
+msgid "Waiting"
+msgstr "Ожидание"
 
 #~ msgid "Download removed: {str(item['title'])}"
 #~ msgstr "Загрузка удалена: {str(item['title'])}"

@@ -10,7 +10,7 @@ RDEPENDS:${PN} = "ffmpeg gstplayer exteplayer3 enigma2-plugin-systemplugins-serv
 
 inherit allarch gitpkgv
 
-PV = "1.0+git${SRCPV}"
+PV = "2.0+git${SRCPV}"
 PKGV = "1.0+git${GITPKGV}"
 VER ="1.0"
 PR = "r0"

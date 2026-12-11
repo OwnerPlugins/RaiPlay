@@ -1,11 +1,11 @@
 Package: enigma2-plugin-extensions-raiplay
-Version: 1.9
+Version: 2.0
 Section: extra
 OE: 2.0
 License: *
 Priority: optional
 Architecture: all
 Maintainer: @lululla
-Description: tivustream rai preview addons
+Description: RaiPlay for Enigma2 - live TV and radio, replay, on demand, TG, RaiPlay Sound, multiple download, hybrid HD/FHD/WQHD skin
 Source: enigma2-plugin-extensions-raiplay
 Homepage: www.tivustream.com

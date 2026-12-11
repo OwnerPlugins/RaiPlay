@@ -643,9 +643,10 @@ def update_pot_file(xml_strings, py_strings):
 # PO VALIDATION / LANGUAGE CONFIGURATION
 # ============================================================
 
+# 15 languages (same mechanism as XCDiamond: KEEP_LANGS env overrides)
 DEFAULT_KEEP_LANGS = [
-    "en", "it", "fr", "de", "es", "pt", "ru", "zh", "ja", "ar",
-    "hi", "bn", "id", "tr", "ko", "vi", "pl", "uk", "fa", "th",
+    "en", "it", "de", "fr", "es", "pt", "nl", "pl",
+    "ru", "uk", "tr", "ar", "el", "fa", "zh",
 ]
 
 _env_langs = environ.get("KEEP_LANGS", "").strip()

@@ -4,7 +4,7 @@
 #########################################################
 #                                                       #
 #  Rai Play View Plugin                                 #
-#  Version: 1.9                                         #
+#  Version: 2.0                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #
@@ -35,7 +35,7 @@
 __author__ = "Lululla"
 
 # ======================== IMPORTS ========================
-import codecs
+from .logger import print  # noqa: A004 - log only if debug is on
 import chardet
 import html as _html
 import sys
@@ -50,7 +50,6 @@ from re import DOTALL, findall, match, search
 from urllib.parse import parse_qs, urljoin, urlparse, urlencode, urlunparse
 
 import requests
-from twisted.web.client import downloadPage
 
 from Components.ActionMap import ActionMap
 from Components.Label import Label
@@ -74,7 +73,8 @@ from Screens.InfoBarGenerics import (
 )
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
-from Screens.Setup import Setup
+from Components.ConfigList import ConfigListScreen
+from Components.config import getConfigListEntry
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
 from Tools.Directories import SCOPE_PLUGINS, defaultRecordingLocation, resolveFilename
@@ -95,6 +95,7 @@ from enigma import (
 from . import _, __version__
 from . import Utils
 from .RaiPlayDownloadManager import RaiPlayDownloadManager
+from .HybridSkin import HybridSkin
 from .lib.helpers.helper import Helper
 from .lib.html_conv import html_unescape
 
@@ -114,6 +115,109 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 def deletetmp():
     system('rm -rf /tmp/unzipped;rm -f /tmp/*.ipk;rm -f /tmp/*.tar;rm -f /tmp/*.zip;rm -f /tmp/*.tar.gz;rm -f /tmp/*.tar.bz2;rm -f /tmp/*.tar.tbz2;rm -f /tmp/*.tar.tbz;rm -f /tmp/*.m3u')
     return
+
+
+def is_folder_url(url):
+    """Program / series / category pages: navigation, not video.
+
+    Only the page of a program (raiplay.it/programmi/<name>[.json]) is
+    a folder: replay links like /dl/RaiTV/programmi/media/ContentItem-..
+    are videos and must stay selectable."""
+    low = (url or "").lower().split("?")[0].rstrip("/")
+    if "contentitem-" in low or "relinker" in low or "/video/" in low:
+        return False
+    if search(r"(^|raiplay\.it)/programmi/[^/]+(\.json)?$", low):
+        return True
+    return any(k in low for k in (
+        "/tipologia/", "/genere/", "/collezioni/", "/raiplay/fiction",
+        "/playlist/", "/dirette/"))
+
+
+def is_episode_url(url):
+    """A single episode: RaiPlay video page or a direct media link."""
+    low = (url or "").lower()
+    if is_folder_url(low):
+        return False
+    return any(k in low for k in (
+        "/video/", "relinker", "mediapolis", ".mp4", ".m3u8"))
+
+
+def friendly_error(e):
+    """Short, readable error for the status line."""
+    msg = str(e)
+    m = search(r"\b(\d{3}) (?:Client|Server) Error", msg)
+    if m:
+        code = int(m.group(1))
+        if code == 404:
+            return _("Content no longer available on RaiPlay")
+        return _("Rai server not available (error {})").format(code)
+    if "timed out" in msg.lower() or "timeout" in msg.lower():
+        return _("Rai server not responding, try again later")
+    return msg[:80]
+
+
+POSTER_CACHE = "/tmp/raiplay_posters"
+POSTER_CACHE_MAX = 40
+
+
+def _poster_cache_path(url):
+    from hashlib import md5
+    ext = ".png" if ".png" in url.lower() else ".jpg"
+    return join(POSTER_CACHE, md5(url.encode("utf-8")).hexdigest() + ext)
+
+
+def _poster_cache_trim():
+    try:
+        from os import listdir, stat
+        files = [join(POSTER_CACHE, f) for f in listdir(POSTER_CACHE)]
+        if len(files) > POSTER_CACHE_MAX:
+            files.sort(key=lambda f: stat(f).st_mtime)
+            for f in files[:len(files) - POSTER_CACHE_MAX]:
+                remove(f)
+    except Exception:
+        pass
+
+
+def fetch_poster(url, token, callback):
+    """Download url (cached) in a thread; callback(token, path_or_None)
+    is always called on the main (reactor) thread."""
+    path = _poster_cache_path(url)
+    if exists(path):
+        callback(token, path)
+        return
+
+    def worker():
+        result = None
+        try:
+            if not exists(POSTER_CACHE):
+                makedirs(POSTER_CACHE)
+            r = requests.get(url, headers={"User-Agent": USER_AGENT,
+                                           "Referer": "https://www.raiplay.it/"},
+                             timeout=8, verify=False)
+            r.raise_for_status()
+            if r.content and len(r.content) > 200:
+                tmp = "{}.{}.part".format(path, threading.get_ident())
+                with open(tmp, "wb") as f:
+                    f.write(r.content)
+                from os import rename
+                try:
+                    rename(tmp, path)
+                except OSError:
+                    if exists(tmp):
+                        remove(tmp)
+                result = path if exists(path) else None
+                _poster_cache_trim()
+        except Exception as e:
+            print("[POSTER] download failed:", url, e)
+        try:
+            from twisted.internet import reactor
+            reactor.callFromThread(callback, token, result)
+        except Exception as e:
+            print("[POSTER] callback error:", e)
+
+    t = threading.Thread(target=worker)
+    t.daemon = True
+    t.start()
 
 
 def get_mounted_devices():
@@ -163,7 +267,7 @@ def update_mounts_configuration():
 
 DEBUG_MODE = False
 config.plugins.raiplay = ConfigSubsection()
-config.plugins.raiplay.debug = ConfigYesNo(default=True)
+config.plugins.raiplay.debug = ConfigYesNo(default=False)
 default_dir = config.movielist.last_videodir.value if isdir(
     config.movielist.last_videodir.value) else default_movie_path()
 config.plugins.raiplay.lastdir = ConfigSelection(
@@ -247,15 +351,12 @@ png_via = join(plugin_res, "viaggi.png")
 
 
 screenwidth = getDesktop(0).size()
-skin_path = join(plugin_path, "res/skins/")
-if screenwidth.width() == 1920:
-    skin_path = join(plugin_path, "res/skins/fhd/")
-elif screenwidth.width() == 2560:
-    skin_path = join(plugin_path, "res/skins/uhd/")
-
-if not exists(join(skin_path, "settings.xml")):
-    skin_path = join(plugin_path, "res/skins/hd/")
-    print("[DEBUG]Skin non trovata, uso il fallback:", skin_path)
+# Hybrid skin: one 1920x1080 template set, scaled at runtime to the
+# current desktop (HD 1280, FHD 1920, WQHD 2560, UHD 3840 ...)
+SKIN = HybridSkin(plugin_path, screenwidth.width(), screenwidth.height())
+skin_path = SKIN.skin_dir
+LIST_ITEM_HEIGHT = 54   # list row height at 1920 (scaled)
+LIST_WIDTH = 1060       # list widget width at 1920 (scaled)
 
 
 def is_serviceapp_available():
@@ -317,19 +418,44 @@ if sslverify:
         def getContext(self):
             ctx = self._contextFactory(self.method)
             if self.hostname:
-                ClientTLSOptions(self.hostname, ctx)
+                hostname = self.hostname
+                if isinstance(hostname, bytes):
+                    hostname = hostname.decode("utf-8", "ignore")
+                try:
+                    # SNI; on newer Twisted (py3.14 images) this signature
+                    # changed and raised 'Context has no attribute count'
+                    ClientTLSOptions(hostname, ctx)
+                except Exception as e:
+                    print("[SNIFactory] SNI not applied:", e)
             return ctx
 
 
+_MEDIA_HINTS = ("relinker", "mediapolis", ".mp3", ".mp4", ".m3u8", ".mpd",
+                ".aac", ".ts", "akamaized.net", "podcastcdn", "/manifest")
+
+
+def is_media_url(url):
+    low = (url or "").lower()
+    return any(k in low for k in _MEDIA_HINTS)
+
+
 def extract_real_video_url(page_url):
-    """Extract real video URL from a RaiPlay page."""
+    """Extract real video URL from a RaiPlay page (html/json only)."""
+    if not page_url or is_media_url(page_url):
+        # a media/relinker link is not a page: GETting it would download
+        # the whole file in the GUI thread (enigma2 watchdog -> Killed)
+        return None
     try:
         headers = {
             "User-Agent": USER_AGENT,
             "Referer": "https://www.raiplay.it/"
         }
-        response = requests.get(page_url, headers=headers, timeout=10)
+        response = requests.get(page_url, headers=headers, timeout=10, stream=True)
         response.raise_for_status()
+        ctype = response.headers.get('Content-Type', '')
+        if not ("json" in ctype or "html" in ctype or "text" in ctype):
+            response.close()
+            return None
 
         if 'application/json' in response.headers.get('Content-Type', ''):
             data = response.json()
@@ -418,102 +544,103 @@ def normalize_url(url):
 class setPlaylist(MenuList):
     def __init__(self, liste):
         MenuList.__init__(self, liste, True, eListboxPythonMultiContent)
-        if screenwidth.width() == 2560:
-            self.l.setFont(0, gFont('Regular', 48))
-            self.l.setItemHeight(56)
-        elif screenwidth.width() == 1920:
-            self.l.setFont(0, gFont('Regular', 30))
-            self.l.setItemHeight(50)
-        else:
-            self.l.setFont(0, gFont('Regular', 24))
-            self.l.setItemHeight(45)
+        self.l.setFont(0, gFont('Regular', SKIN.px(30)))
+        self.l.setItemHeight(SKIN.px(LIST_ITEM_HEIGHT))
 
 
-def RaiPlaySetListEntry(name):
+def _list_icon(name):
+    return resolveFilename(
+        SCOPE_PLUGINS, "Extensions/RaiPlay/res/pics/" + name)
+
+
+_ICON_CACHE = {}
+
+
+def _list_pixmap(kind):
+    """Load each list icon once (A-Z lists have thousands of rows)."""
+    pix = _ICON_CACHE.get(kind)
+    if pix is None:
+        png = SKIN.pic(kind + ".png")
+        if not exists(png):
+            png = _list_icon("setting.png")
+        pix = _ICON_CACHE[kind] = loadPNG(png)
+    return pix
+
+
+def RaiPlaySetListEntry(name, mark=None):
+    """One list row of the hybrid skin.
+
+    mark=None  -> normal bullet icon
+    mark=True  -> checked box (selected for download)
+    mark=False -> empty box
+    """
     res = [name]
-    pngx = resolveFilename(
-        SCOPE_PLUGINS,
-        "Extensions/{}/res/pics/setting.png".format('RaiPlay'))
-    if screenwidth.width() == 2560:
-        res.append(
-            MultiContentEntryPixmapAlphaTest(
-                pos=(
-                    10, 15), size=(
-                    40, 40), png=loadPNG(pngx)))
-        res.append(
-            MultiContentEntryText(
-                pos=(
-                    80,
-                    0),
-                size=(
-                    2000,
-                    60),
-                font=0,
-                text=name,
-                color=0xa6d1fe,
-                flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER))
-    elif screenwidth.width() == 1920:
-        res.append(
-            MultiContentEntryPixmapAlphaTest(
-                pos=(
-                    5, 5), size=(
-                    40, 40), png=loadPNG(pngx)))
-        res.append(
-            MultiContentEntryText(
-                pos=(
-                    70,
-                    0),
-                size=(
-                    1150,
-                    50),
-                font=0,
-                text=name,
-                color=0xa6d1fe,
-                flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER))
-    else:
-        res.append(
-            MultiContentEntryPixmapAlphaTest(
-                pos=(
-                    3, 10), size=(
-                    40, 40), png=loadPNG(pngx)))
-        res.append(
-            MultiContentEntryText(
-                pos=(
-                    50,
-                    0),
-                size=(
-                    670,
-                    50),
-                font=0,
-                text=name,
-                color=0xa6d1fe,
-                flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER))
+    h = SKIN.px(LIST_ITEM_HEIGHT)
+    ico = SKIN.px(30)
+    kind = "bullet" if mark is None else ("check_on" if mark else "check_off")
+    res.append(MultiContentEntryPixmapAlphaTest(
+        pos=(SKIN.px(14), (h - ico) // 2), size=(ico, ico), png=_list_pixmap(kind)))
+    res.append(MultiContentEntryText(
+        pos=(SKIN.px(60), 0),
+        size=(SKIN.px(LIST_WIDTH - 76), h),
+        font=0,
+        text=name,
+        color=0xc9d4e5,
+        color_sel=0xffffff,
+        flags=RT_HALIGN_LEFT | RT_VALIGN_CENTER))
     return res
 
 
-def show_list(data, listas):
-    icount = 0
+def show_list(data, listas, marks=None):
     plist = []
-    for line in data:
-        name = str(data[icount])
-        plist.append(RaiPlaySetListEntry(name))
-        icount += 1
+    for i, line in enumerate(data):
+        mark = marks[i] if marks and i < len(marks) else None
+        plist.append(RaiPlaySetListEntry(str(line), mark))
     listas.setList(plist)
     if hasattr(listas, 'instance') and listas.instance is not None:
         listas.instance.invalidate()
 
 
-class RaiPlaySettings(Setup):
-    def __init__(self, session, parent=None):
-        Setup.__init__(
-            self,
-            session,
-            setup="RaiPlaySettings",
-            plugin="Extensions/RaiPlay")
-        self.parent = parent
+class RaiPlaySettings(ConfigListScreen, Screen):
+    """Plugin settings with the hybrid skin (same look as the plugin)."""
 
-    def keySave(self):
-        Setup.keySave(self)
+    def __init__(self, session, parent=None):
+        self.skin = SKIN.load('config.xml')
+        Screen.__init__(self, session)
+        self.parent = parent
+        self.setTitle(_("RaiPlay Settings"))
+        self["title"] = Label(_("RaiPlay Settings"))
+        self["info"] = Label(_("RaiPlay") + " " + __version__)
+        self["hint"] = Label("")
+        self["description"] = Label("")
+        self["btn_red"] = Label(_("Cancel"))
+        self["btn_green"] = Label(_("Save"))
+        self.entries = [
+            (_("Default Folder"), config.plugins.raiplay.lastdir,
+             _("Default folder for opening and saving Movie files")),
+            (_("Debug log"), config.plugins.raiplay.debug,
+             _("Write debug messages to the log (telnet). Keep it off unless needed.")),
+        ]
+        ConfigListScreen.__init__(
+            self, [getConfigListEntry(t, c) for t, c, _d in self.entries],
+            session=session)
+        self["setup_actions"] = ActionMap(["SetupActions", "ColorActions"], {
+            "cancel": self.keyCancel,
+            "red": self.keyCancel,
+            "green": self.keySave,
+            "save": self.keySave,
+            "ok": self.keySave,
+        }, -2)
+        self["config"].onSelectionChanged.append(self.updateDescription)
+        self.onLayoutFinish.append(self.updateDescription)
+
+    def updateDescription(self):
+        try:
+            idx = self["config"].getCurrentIndex()
+            self["description"].setText(self.entries[idx][2])
+            self["hint"].setText(_("LEFT / RIGHT: change    GREEN: save    RED / EXIT: cancel"))
+        except Exception:
+            pass
 
 
 class RaiPlayState:
@@ -569,6 +696,27 @@ class SafeScreen(Screen):
         self.selected_name = ""
         self.selected_url = ""
         self.is_video_screen = False
+
+        # Multi-selection / batch download (see enableBatch)
+        self.batch_enabled = False
+        self.batch_marked = {}      # (url, title) -> (title, url), kept across pages
+        self.batch_pending = []
+        self.batch_result = None
+        self.batch_timer = None
+        # Hybrid skin: colour-key labels + dots (hidden unless used)
+        self["hint"] = Label("")
+        # main menu and info: "buy me a coffee" with PayPal / Ko-fi QR
+        if self.__class__.__name__ in ("RaiPlayMain", "RaiPlayInfo"):
+            self["coffee"] = Label(_("Do you like RaiPlay? Buy me a coffee"))
+        # INFO key fallback: on many images ChannelSelectEPGActions maps
+        # KEY_INFO to 'showEPGList', not 'info' (log: Undefined action 'info')
+        self["info_fallback"] = ActionMap(["ChannelSelectEPGActions"], {
+            "showEPGList": self._infoKey,
+        }, -1)
+        for color in ("red", "green", "yellow", "blue"):
+            self["btn_" + color] = Label("")
+            self["dot_" + color] = Pixmap()
+        self.onLayoutFinish.append(self._updateBatchKeys)
 
         self.onLayoutFinish.append(self.initPicload)
         self.onShown.append(self.onScreenShown)
@@ -693,6 +841,14 @@ class SafeScreen(Screen):
 
     def selectionChanged(self):
         """Update the poster image based on the current selection."""
+        if self.batch_enabled:
+            # list reloaded (new page/filter): re-apply the checkboxes
+            sig = id(getattr(self, "names", None))
+            if sig != getattr(self, "_batch_sig", None):
+                self._batch_sig = sig
+                if self.batch_marked and getattr(self, "names", None):
+                    self._batchRedraw()
+            self._updateBatchKeys()   # every move: keys follow the row
         if not self.screen_ready:
             return
 
@@ -716,46 +872,7 @@ class SafeScreen(Screen):
         """Update the poster image according to the selected item."""
         if self.closing or not self.screen_ready:
             return
-
-        try:
-            if self.closing:
-                print("[DEBUG]Cannot update poster - screen closing")
-                return
-
-            if not hasattr(self, "icons") or not self.icons:
-                print("[DEBUG]No icons available, using default")
-                self.setFallbackPoster()
-                return
-            idx = self["text"].getSelectionIndex()
-
-            if idx is None or idx < 0 or idx >= len(self.icons):
-                self.setFallbackPoster()
-                return
-
-            icon_url = self.icons[idx]
-            print(
-                "[DEBUG]Updating poster for index %d: %s" %
-                (idx, str(icon_url)))
-
-            if not icon_url or not isinstance(
-                    icon_url, str) or not icon_url.startswith("http"):
-                print("[DEBUG]Using default icon - invalid URL:", icon_url)
-                self.setFallbackPoster()
-                return
-
-            self.picload.setPara((
-                self.poster_width,
-                self.poster_height,
-                1,  # scale
-                1,  # aspect ratio
-                False,
-                1,
-                "#FF000000"
-            ))
-            self.picload.startDecode(icon_url)
-        except Exception as e:
-            print("[ERROR] updating poster: " + str(e))
-            self.setFallbackPoster()
+        self.setPoster()
 
     def ensure_icons_list(self):
         """Ensure the icons list exists and has the correct length."""
@@ -768,54 +885,48 @@ class SafeScreen(Screen):
                 self.icons.append(self.api.DEFAULT_ICON_URL)
 
     def setPoster(self, data=None):
-        """Callback for when the image is ready to be displayed."""
+        """Show the poster of the selected row.
+
+        Remote images are fetched with requests in a background thread
+        (no Twisted TLS: it breaks on python 3.14 images) and cached in
+        /tmp/raiplay_posters. Only the latest request is displayed, so
+        fast scrolling never shows a stale picture.
+        """
         if self.closing:
             return
         try:
-            from six import ensure_binary
-            pictmp = '/tmp/poster.png'
+            self.ensure_icons_list()
             idx = self["text"].getSelectionIndex()
             if idx is None or idx < 0 or idx >= len(self.icons):
-                print("[DEBUG]Invalid index: %s (icons: %d)" %
-                      (str(idx), len(self.icons)))
                 self.setFallbackPoster()
                 return
 
-            icon_url = self.icons[idx]
-            self.pixim = str(icon_url)
-
-            if self.pixim == self.api.DEFAULT_ICON_URL:
+            self.pixim = str(self.icons[idx] or "")
+            if not self.pixim or self.pixim == self.api.DEFAULT_ICON_URL:
                 self.setFallbackPoster()
                 return
 
-            if self.pixim.startswith(plugin_path):
-                self.decodeImage(self.pixim)
+            if not self.pixim.startswith("http"):
+                if exists(self.pixim):
+                    self.decodeImage(self.pixim)
+                else:
+                    self.setFallbackPoster()
                 return
 
-            self.pixim = ensure_binary(self.pixim)
-            if self.pixim.startswith(b"https") and sslverify:
-                parsed_uri = urlparse(self.pixim)
-                domain = parsed_uri.hostname
-                sniFactory = SNIFactory(domain)
-                downloadPage(
-                    self.pixim,
-                    pictmp,
-                    sniFactory,
-                    timeout=ntimeout).addCallback(
-                    self.image_downloaded,
-                    pictmp).addErrback(
-                    self.downloadError)
-            else:
-                downloadPage(
-                    self.pixim,
-                    pictmp).addCallback(
-                    self.image_downloaded,
-                    pictmp).addErrback(
-                    self.downloadError)
-
+            self._poster_token = getattr(self, "_poster_token", 0) + 1
+            fetch_poster(self.pixim, self._poster_token, self._posterReady)
         except Exception as e:
-            print(e)
-            self.downloadError()
+            print("[POSTER] setPoster error:", e)
+            self.setFallbackPoster()
+
+    def _posterReady(self, token, path):
+        """Main-thread callback of fetch_poster."""
+        if self.closing or token != getattr(self, "_poster_token", -1):
+            return
+        if path:
+            self.decodeImage(path)
+        else:
+            self.setFallbackPoster()
 
     def image_downloaded(self, data, pictmp):
         """Called when the image download completes successfully."""
@@ -895,6 +1006,353 @@ class SafeScreen(Screen):
 
         return self.api.DEFAULT_ICON_URL
 
+    # ------------------------------------------------------------------
+    # Multi-selection & batch download
+    # ------------------------------------------------------------------
+    def enableBatch(self):
+        """Enable multi-selection on an episode/video list screen.
+
+        YELLOW  mark / unmark the current episode
+        BLUE    mark all / unmark all
+        GREEN   add marked episodes (or all, if none) to the download queue
+        RED     open the Download Manager
+        """
+        self.batch_enabled = True
+        self["batch_actions"] = ActionMap(["ColorActions", "HelpActions"], {
+            "yellow": self.batchToggleCurrent,
+            "blue": self.batchToggleAll,
+            "green": self.batchDownload,
+            "red": self.batchOpenManager,
+            "displayHelp": self.batchHelp,
+        }, -1)
+
+    def _infoKey(self):
+        if self.__class__.__name__ not in ("RaiPlayInfo", "RaiPlayDownloadManagerScreen"):
+            self.infohelp()
+
+    def batchMenuEntries(self):
+        """Extra rows for the OK menu of episode lists."""
+        if not self.batch_enabled or not self._batchItemsCached():
+            return []
+        n = len(self.batch_marked)
+        entries = [
+            (_("Select / deselect this episode  [YELLOW]"), "batch_toggle"),
+            (_("Select all episodes  [BLUE]"), "batch_all"),
+        ]
+        if n:
+            entries.append((_("Download the {} selected episodes  [GREEN]").format(n), "batch_download"))
+        else:
+            entries.append((_("Download ALL episodes of this list  [GREEN]"), "batch_download"))
+        entries.append((_("Open Download Manager  [RED]"), "batch_manager"))
+        entries.append((_("How does multiple download work?  [HELP]"), "batch_help"))
+        return entries
+
+    def handleBatchAction(self, action):
+        """Run an OK-menu batch action. True if handled."""
+        actions = {
+            "batch_toggle": self.batchToggleCurrent,
+            "batch_all": self.batchToggleAll,
+            "batch_download": self.batchDownload,
+            "batch_manager": self.batchOpenManager,
+            "batch_help": self.batchHelp,
+        }
+        func = actions.get(action)
+        if func:
+            func()
+            return True
+        return False
+
+    def batchHelp(self):
+        text = "\n".join([
+            _("MULTIPLE DOWNLOAD - how it works"),
+            "",
+            _("1. YELLOW: select / deselect the episode under the cursor"),
+            _("   (a check box appears, the cursor moves to the next one)"),
+            _("2. BLUE: select or deselect all episodes of the list"),
+            _("3. GREEN: add the selected episodes to the download queue"),
+            _("   (nothing selected = the whole list)"),
+            _("4. RED: open the Download Manager"),
+            "",
+            _("Downloads start one at a time, automatically."),
+            _("The same functions are in the OK menu."),
+        ])
+        self.session.open(MessageBox, text, MessageBox.TYPE_INFO)
+
+    def batchUrlOk(self, url):
+        """Is this url a downloadable video (not navigation)?
+        Screens override it when the list mixes videos and folders."""
+        return bool(url) and url != "archive" and (
+            url.startswith("http") or url.startswith("/"))
+
+    def getBatchItem(self, idx):
+        """Return (title, url) of row idx if it is a downloadable video.
+
+        Understands every list model used by the plugin screens:
+        self.videos / self.displayed_videos / self.items (dicts aligned
+        with self.names) and parallel self.urls lists.
+        """
+        names = self.__dict__.get("names") or []
+        if idx is None or idx < 0 or idx >= len(names):
+            return None
+        title = str(names[idx] or "")
+
+        videos = self.__dict__.get("videos") or []
+        if len(videos) == len(names):
+            video = videos[idx]
+            if isinstance(video, dict):
+                url = (video.get("content_url") or video.get("url") or
+                       video.get("video_url") or video.get("page_url") or "")
+                return (title, url) if self.batchUrlOk(url) else None
+
+        shown = self.__dict__.get("displayed_videos") or []
+        if len(shown) == len(names):
+            video = shown[idx]
+            if not isinstance(video, dict) or video.get("is_page") or video.get("is_empty"):
+                return None
+            url = (video.get("media") or {}).get("mediapolis", "") or video.get("url", "")
+            return (title, url) if self.batchUrlOk(url) else None
+
+        items = self.__dict__.get("items") or []
+        if len(items) == len(names):
+            item = items[idx]
+            if not isinstance(item, dict):
+                return None
+            if item.get("type") != "video" and item.get("sub-type") != "RaiPlay Video Item":
+                return None
+            url = item.get("url", "")
+            return (title, url) if self.batchUrlOk(url) else None
+
+        urls = self.__dict__.get("urls") or []
+        if len(urls) == len(names):
+            url = str(urls[idx] or "")
+            return (title, url) if self.batchUrlOk(url) else None
+        return None
+
+    def _batchItemsCached(self):
+        """getAllBatchItems, recomputed only when the list changes."""
+        names = self.__dict__.get("names") or []
+        sig = (id(names), len(names))
+        cache = self.__dict__.get("_batch_items_cache")
+        if not cache or cache[0] != sig:
+            cache = (sig, self.getAllBatchItems())
+            self._batch_items_cache = cache
+        return cache[1]
+
+    def getAllBatchItems(self):
+        items = []
+        for i in range(len(self.__dict__.get("names") or [])):
+            it = self.getBatchItem(i)
+            if it:
+                items.append(it)
+        return items
+
+    def _batchMarks(self):
+        """Per-row mark state for show_list (None = no checkbox)."""
+        if not self.batch_enabled or not self.batch_marked:
+            return None
+        marks = []
+        for i in range(len(self.names)):
+            it = self.getBatchItem(i)
+            marks.append(None if it is None else (it[1], it[0]) in self.batch_marked)
+        return marks
+
+    def _batchRedraw(self):
+        idx = self["text"].getSelectionIndex() or 0
+        show_list(self.names, self["text"], self._batchMarks())
+        if self.names:
+            self["text"].moveToIndex(min(idx, len(self.names) - 1))
+        self._updateBatchKeys()
+
+    def _updateBatchKeys(self):
+        """Refresh colour-key labels (hybrid skin footer)."""
+        name = self.__class__.__name__
+        try:
+            if name == "RaiPlayDownloadManagerScreen":
+                self["hint"].setText(_("OK: start / pause    GREEN: start / stop    YELLOW: remove    EXIT: back"))
+                return
+            if name == "RaiPlayInfo":
+                self["hint"].setText(_("OK / EXIT: close"))
+                return
+        except Exception:
+            pass
+        # keys only when the cursor is on an episode (or something is marked):
+        # series / seasons / folders never show the download keys
+        items = self._batchItemsCached() if self.batch_enabled else []
+        cur_ok = False
+        if items:
+            try:
+                cur_ok = self.getBatchItem(self["text"].getSelectionIndex()) is not None
+            except Exception:
+                cur_ok = False
+        batch_on = bool(items) and (cur_ok or bool(self.batch_marked))
+        try:
+            if batch_on:
+                self["hint"].setText(_("Multiple download: YELLOW select - BLUE all - GREEN download - HELP guide"))
+            else:
+                self["hint"].setText(_("OK: open    EXIT: back    INFO: plugin info"))
+        except Exception:
+            pass
+        labels = {"red": "", "green": "", "yellow": "", "blue": ""}
+        if batch_on:
+            n = len(self.batch_marked)
+            total = len(items)
+            labels["red"] = _("Downloads")
+            labels["yellow"] = _("Select episode")
+            if total and n >= total:
+                labels["blue"] = _("Deselect all")
+            else:
+                labels["blue"] = _("Select all")
+            if n:
+                labels["green"] = _("Download ({})").format(n)
+            else:
+                labels["green"] = _("Download all")
+        for color, text in labels.items():
+            try:
+                self["btn_" + color].setText(text)
+                if text:
+                    self["dot_" + color].show()
+                else:
+                    self["dot_" + color].hide()
+            except Exception:
+                pass
+
+    def batchToggleCurrent(self):
+        if not self.batch_enabled or not getattr(self, "names", None):
+            return
+        if not self._batchItemsCached():
+            return
+        idx = self["text"].getSelectionIndex()
+        it = self.getBatchItem(idx)
+        if not it:
+            return
+        title, url = it
+        key = (url, title)
+        if key in self.batch_marked:
+            del self.batch_marked[key]
+        else:
+            self.batch_marked[key] = (title, url)
+        self._batchRedraw()
+        # jump to the next row, like the standard Enigma2 selection lists
+        if idx is not None and idx + 1 < len(self.names):
+            self["text"].moveToIndex(idx + 1)
+            self.selectionChanged()
+        self["info"].setText(
+            _("{} selected").format(len(self.batch_marked)))
+
+    def batchToggleAll(self):
+        if not self.batch_enabled:
+            return
+        items = self.getAllBatchItems()
+        if not items:
+            return
+        visible = set((url, title) for title, url in items)
+        if visible.issubset(self.batch_marked):
+            for key in visible:
+                self.batch_marked.pop(key, None)
+        else:
+            for title, url in items:
+                self.batch_marked[(url, title)] = (title, url)
+        self._batchRedraw()
+        self["info"].setText(
+            _("{} selected").format(len(self.batch_marked)))
+
+    def batchOpenManager(self):
+        self.session.open(RaiPlayDownloadManagerScreen)
+
+    def batchDownload(self):
+        if not self.batch_enabled or self.batch_timer:
+            return
+        if self.batch_marked:
+            items = list(self.batch_marked.values())
+            question = _("Add {} selected episodes to the download queue?").format(
+                len(items))
+        else:
+            items = self.getAllBatchItems()
+            if not items:
+                return
+            question = _("No episode selected.\nAdd ALL {} episodes of this list to the download queue?").format(
+                len(items))
+        self._batch_candidate = items
+        self.session.openWithCallback(
+            self._batchConfirmed, MessageBox, question, MessageBox.TYPE_YESNO)
+
+    def _batchConfirmed(self, answer):
+        if not answer:
+            return
+        if not hasattr(self.session, "download_manager") or not self.session.download_manager:
+            self.session.download_manager = RaiPlayDownloadManager(self.session)
+        self.batch_pending = list(self._batch_candidate)
+        self.batch_total = len(self.batch_pending)
+        self.batch_result = {"added": 0, "dup": 0, "err": 0}
+        self.batch_timer = eTimer()
+        try:
+            self.batch_timer.callback.append(self._batchStep)
+        except AttributeError:
+            self.batch_timer_conn = self.batch_timer.timeout.connect(
+                self._batchStep)
+        self.batch_timer.start(50, True)
+
+    def _batchStep(self):
+        """Add one episode per timer tick: the GUI stays responsive and
+        the progress is shown in the info line."""
+        if self.closing:
+            return
+        dm = self.session.download_manager
+        if not self.batch_pending:
+            self._batchFinished()
+            return
+        title, url = self.batch_pending.pop(0)
+        done = self.batch_total - len(self.batch_pending)
+        try:
+            self["info"].setText(_("Adding {}/{}: {}").format(
+                done, self.batch_total, title))
+        except Exception:
+            pass
+        try:
+            nurl = normalize_url(url)
+            print("[BATCH] {}/{} '{}' -> {}".format(done, self.batch_total, title, nurl))
+            if dm.is_in_queue(nurl, title) or dm.is_in_queue(url, title):
+                print("[BATCH]   already in queue, skipped")
+                self.batch_result["dup"] += 1
+            elif dm.add_download(title, nurl, notify=False, status='queued',
+                                 resolve=False):
+                self.batch_result["added"] += 1
+            else:
+                self.batch_result["err"] += 1
+        except Exception as e:
+            print("[BATCH] error adding {}: {}".format(title, e))
+            self.batch_result["err"] += 1
+        self.batch_timer.start(50, True)
+
+    def _batchFinished(self):
+        self.batch_timer = None
+        dm = self.session.download_manager
+        try:
+            dm.save_downloads()
+        except Exception as e:
+            print("[BATCH] save error:", e)
+        r = self.batch_result
+        print("[BATCH] result: added={} already={} error={} of {}".format(
+            r["added"], r["dup"], r["err"], self.batch_total))
+        # start the sequential queue (only if nothing is downloading)
+        try:
+            dm.start_next_queued()
+        except Exception as e:
+            print("[BATCH] start queue error:", e)
+        self.batch_marked = {}
+        self._batchRedraw()
+        self["info"].setText(_("Select video"))
+        msg = _("Added to download queue: {}").format(r["added"])
+        msg += "\n" + _("Downloads start one at a time, automatically.")
+        if r["dup"]:
+            msg += "\n" + _("Already in queue: {}").format(r["dup"])
+        if r["err"]:
+            msg += "\n" + _("Errors: {}").format(r["err"])
+        msg += "\n\n" + _("Open the Download Manager now?")
+        self.session.openWithCallback(
+            lambda ok: ok and self.batchOpenManager(),
+            MessageBox, msg, MessageBox.TYPE_YESNO)
+
     def addToDownloadQueue(self, title, url):
         """Adds a video to the download queue"""
         print(f"[DEBUG] addToDownloadQueue called: {title}")
@@ -936,11 +1394,6 @@ class SafeScreen(Screen):
                 print("[DEBUG] Queue now has {} items".format(len(queue)))
             else:
                 print("[DEBUG] Failed to add download")
-                self.session.open(
-                    MessageBox,
-                    _("Added to queue: {}").format(title),
-                    MessageBox.TYPE_INFO,
-                    timeout=3)
 
         except Exception as e:
             print(f"[DEBUG] Exception in addToDownloadQueue: {e}")
@@ -1013,6 +1466,15 @@ class SafeScreen(Screen):
 
             if hasattr(self, 'pic_timer'):
                 self.pic_timer.stop()
+
+            if getattr(self, 'batch_timer', None):
+                # screen closed while a batch was running: keep what was added
+                self.batch_timer.stop()
+                self.batch_timer = None
+                try:
+                    self.session.download_manager.save_downloads()
+                except Exception:
+                    pass
 
             if hasattr(self, 'picload'):
                 del self.picload
@@ -2714,9 +3176,7 @@ class RaiPlayAPI:
 class RaiPlayMain(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('main.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
 
@@ -2940,9 +3400,7 @@ class RaiPlayMain(SafeScreen):
 class RaiPlayLiveTV(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
         self['poster'] = Pixmap()
@@ -3068,7 +3526,7 @@ class RaiPlayLiveTV(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -3085,9 +3543,7 @@ class RaiPlayLiveTV(SafeScreen):
 class RaiPlayLiveRadio(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
         self['poster'] = Pixmap()
@@ -3201,7 +3657,7 @@ class RaiPlayLiveRadio(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -3218,9 +3674,7 @@ class RaiPlayLiveRadio(SafeScreen):
 class RaiPlayReplayDates(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self['poster'] = Pixmap()
@@ -3264,10 +3718,9 @@ class RaiPlayReplayDates(SafeScreen):
 class RaiPlayReplayPrograms(SafeScreen):
     def __init__(self, session, channel_info, date):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = True
         self.channel_info = channel_info
         self.date = date
@@ -3352,7 +3805,7 @@ class RaiPlayReplayPrograms(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -3373,6 +3826,8 @@ class RaiPlayReplayPrograms(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -3384,7 +3839,7 @@ class RaiPlayReplayPrograms(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -3401,9 +3856,7 @@ class RaiPlayReplayPrograms(SafeScreen):
 class RaiPlayReplayChannels(SafeScreen):
     def __init__(self, session, date_info):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.items = []
@@ -3479,9 +3932,7 @@ class RaiPlayReplayChannels(SafeScreen):
 class RaiPlayOnDemand(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.categories = []
@@ -3550,9 +4001,7 @@ class RaiPlayOnDemand(SafeScreen):
 class RaiPlayProgramBlocks(SafeScreen):
     def __init__(self, session, name, program_data):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.name = name
@@ -3632,11 +4081,10 @@ class RaiPlayProgramBlocks(SafeScreen):
 class RaiPlayBlockItems(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.name = name
         self.url = url
         self.items = []
@@ -3733,7 +4181,7 @@ class RaiPlayBlockItems(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -3754,6 +4202,8 @@ class RaiPlayBlockItems(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -3765,7 +4215,7 @@ class RaiPlayBlockItems(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -3782,14 +4232,13 @@ class RaiPlayBlockItems(SafeScreen):
 class RaiPlayOnDemandCategory(SafeScreen):
     def __init__(self, session, name, url, sub_type):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.name = name
         self.url = url
         self.sub_type = sub_type
+        self.enableBatch()   # rows that are episodes can be multi-selected
         self.items = []
         self.names = []
         self.channels = []
@@ -3802,6 +4251,19 @@ class RaiPlayOnDemandCategory(SafeScreen):
             'info': self.infohelp
         }, -2)
         self.onLayoutFinish.append(self._gotPageLoad)
+
+    def getBatchItem(self, idx):
+        """Only real episodes (RaiPlay Video Item) are selectable."""
+        items = self.__dict__.get("items") or []
+        if idx is None or idx < 0 or idx >= len(items):
+            return None
+        item = items[idx]
+        url = item.get("url", "")
+        # same rule as okRun: only rows whose OK goes to the player
+        # (RaiPlay Video Item -> Play/Download menu -> Playstream2)
+        if item.get("sub-type") != "RaiPlay Video Item" or not url or is_folder_url(url):
+            return None
+        return item.get("name", ""), url
 
     def get_state_params(self):
         return {'name': self.name, 'url': self.url, 'sub_type': self.sub_type}
@@ -3850,7 +4312,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
                 # self.items = unique
                 self.names = [item['name'] for item in self.items]
                 show_list(self.names, self['text'])
-                self['info'].setText(_('Select item'))
+                self['info'].setText(_('Choose a title'))
 
             # self.selectionChanged()
             restored = self.restore_state()
@@ -3862,7 +4324,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
             self.selectionChanged()
         except Exception as e:
             print("[ERROR] in _gotPageLoad: %s" % str(e))
-            self['info'].setText(str(_('Error loading data: %s') % str(e)))
+            self['info'].setText(friendly_error(e))
 
     def okRun(self):
         if not self.names:
@@ -3904,7 +4366,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
                         (_("Play"), "play"),
                         (_("Download"), "download"),
                         (_("Play & Download"), "both")
-                    ]
+                    ] + self.batchMenuEntries()
 
                     self.session.openWithCallback(
                         self.menuCallback,
@@ -3946,7 +4408,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
                         (_("Play"), "play"),
                         (_("Download"), "download"),
                         (_("Play & Download"), "both")
-                    ]
+                    ] + self.batchMenuEntries()
 
                     self.session.openWithCallback(
                         self.menuCallback,
@@ -3991,6 +4453,8 @@ class RaiPlayOnDemandCategory(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -4002,7 +4466,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -4019,9 +4483,7 @@ class RaiPlayOnDemandCategory(SafeScreen):
 class RaiPlayOnDemandAZ(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.name = name
@@ -4082,9 +4544,7 @@ class RaiPlayOnDemandAZ(SafeScreen):
 class RaiPlayOnDemandIndex(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.name = name
@@ -4156,9 +4616,7 @@ class RaiPlayOnDemandIndex(SafeScreen):
 class RaiPlayAllPrograms(SafeScreen):
     def __init__(self, session, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.url = url
@@ -4260,9 +4718,7 @@ class RaiPlayAllPrograms(SafeScreen):
 class RaiPlayProgramsByLetter(SafeScreen):
     def __init__(self, session, letter, programs):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.letter = letter
@@ -4388,10 +4844,9 @@ class RaiPlayProgramsByLetter(SafeScreen):
 class RaiPlayOnDemandProgram(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = False
         self.name = name
         self.url = url
@@ -4414,7 +4869,7 @@ class RaiPlayOnDemandProgram(SafeScreen):
         print("[DEBUG][Program] Loading program details from: " + url)
         data = Utils.getUrlSiVer(url)
         if not data:
-            self['info'].setText(_('Error loading data'))
+            self['info'].setText(_("Content no longer available on RaiPlay"))
             return
 
         try:
@@ -4493,7 +4948,7 @@ class RaiPlayOnDemandProgram(SafeScreen):
             self.selectionChanged()
         except Exception as e:
             print("[ERROR] loading program details: " + str(e))
-            self['info'].setText(_('Error loading data: {}').format(str(e)))
+            self['info'].setText(friendly_error(e))
 
     def loadRadioEpisodes(self, response):
         """Load and display radio episodes directly"""
@@ -4573,11 +5028,10 @@ class RaiPlayOnDemandProgram(SafeScreen):
 class RaiPlayContentSet(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.name = name
         self.url = url
         self.videos = []
@@ -4709,7 +5163,7 @@ class RaiPlayContentSet(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -4730,6 +5184,8 @@ class RaiPlayContentSet(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -4741,7 +5197,7 @@ class RaiPlayContentSet(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -4758,11 +5214,10 @@ class RaiPlayContentSet(SafeScreen):
 class RaiPlayOnDemandProgramItems(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.name = name
         self.url = url
         self.items = []
@@ -4885,7 +5340,7 @@ class RaiPlayOnDemandProgramItems(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -4906,6 +5361,8 @@ class RaiPlayOnDemandProgramItems(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -4917,7 +5374,7 @@ class RaiPlayOnDemandProgramItems(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -4934,9 +5391,7 @@ class RaiPlayOnDemandProgramItems(SafeScreen):
 class RaiPlayOnAir(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
         self.names = []
@@ -5025,7 +5480,7 @@ class RaiPlayOnAir(SafeScreen):
             self.selectionChanged()
         except Exception as e:
             print("[ERROR] loading onAir data: " + str(e))
-            self['info'].setText(_('Error loading data: {}').format(str(e)))
+            self['info'].setText(friendly_error(e))
 
     def okRun(self):
         """Main method - displays the play/download menu for on-air programs"""
@@ -5100,7 +5555,7 @@ class RaiPlayOnAir(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -5118,9 +5573,7 @@ class RaiPlayAZPrograms(SafeScreen):
     def __init__(self, session, program_type):
         self.session = session
         self.program_type = program_type
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -5137,10 +5590,78 @@ class RaiPlayAZPrograms(SafeScreen):
         }, -2)
         self.onLayoutFinish.append(self.loadData)
 
+    def loadRadioSound(self):
+        """Radio A-Z from RaiPlay Sound.
+
+        The old list (raiplay.it/.../RaiRadioMobile/.../programmiAZ-elenco.json)
+        is frozen since 2021 and its links give 404. RaiPlay Sound has no
+        A-Z json: the complete catalogue is its programs sitemap (one
+        request, ~2300 programs). Titles come from the home page cards
+        when available, otherwise from the program slug.
+        """
+        base = "https://www.raiplaysound.it"
+        headers = {"User-Agent": USER_AGENT, "Referer": base + "/"}
+        xml = requests.get(base + "/sitemap.archivio.programmi.xml",
+                           headers=headers, timeout=20).text
+        found = findall(
+            r"sitemap\.programmi\.([^<\s]+)\.xml</loc>\s*<lastmod>(\d{4})", xml)
+        if not found:
+            found = [(s, "") for s in findall(r"sitemap\.programmi\.([^<\s]+)\.xml", xml)]
+
+        titles, icons = {}, {}
+        try:
+            home = requests.get(base + "/index.json", headers=headers, timeout=15).json()
+            for block in home.get("blocks", []):
+                for card in block.get("cards", []) or []:
+                    link = (card.get("weblink") or card.get("path_id") or "")
+                    m = search(r"/(?:programmi|audiolibri|playlist)/([^/.?]+)", link)
+                    if m and card.get("title"):
+                        titles[m.group(1)] = card["title"]
+                        img = card.get("image") or ""
+                        if img:
+                            icons[m.group(1)] = img if img.startswith("http") else base + img
+        except Exception as e:
+            print("[AZ] RaiPlay Sound home error: {}".format(e))
+
+        def pretty(slug):
+            return slug.replace("-", " - ").replace("_", " ").strip().capitalize()
+
+        self.programs = []
+        seen = set()
+        for slug, year in found:
+            if slug in seen:
+                continue
+            seen.add(slug)
+            name = titles.get(slug) or pretty(slug)
+            if year and slug not in titles:
+                name = "{} ({})".format(name, year)
+            self.programs.append({
+                "title": name,
+                "url": "{}/programmi/{}.json".format(base, slug),
+                "icon": icons.get(slug, self.api.DEFAULT_ICON_URL),
+            })
+        print("[AZ] RaiPlay Sound programs: {}".format(len(self.programs)))
+
     def loadData(self):
         """Load A-Z program list with improved structure handling"""
         try:
             print("[DEBUG][AZ] Loading " + self.program_type + " programs")
+            if self.program_type != "tv":
+                self.loadRadioSound()
+                if not self.programs:
+                    self['info'].setText(_('No programs found in A-Z list'))
+                    return
+                self.programs.sort(key=lambda x: x["title"].lower())
+                self.names = [p["title"] for p in self.programs]
+                self.icons = [p["icon"] for p in self.programs]
+                show_list(self.names, self['text'])
+                self['info'].setText(_('Select program'))
+                if self.restore_state():
+                    self["text"].moveToIndex(self.state_index)
+                elif self.names:
+                    self["text"].moveToIndex(0)
+                self.selectionChanged()
+                return
             if self.program_type == "tv":
                 # "https://www.raiplay.it/dl/RaiTV/RaiPlayMobile/Prod/Config/programmiAZ-elenco.json"
                 url = self.api.RAIPLAY_AZ_TV_SHOW_PATH
@@ -5152,7 +5673,9 @@ class RaiPlayAZPrograms(SafeScreen):
             url += "?t=" + str(int(time.time()))
 
             print("[DEBUG][AZ] Fetching URL: {}".format(url))
-            response = requests.get(url, timeout=15)
+            # python-requests default User-Agent is refused by Rai (error 559)
+            response = requests.get(url, timeout=15, headers={
+                "User-Agent": USER_AGENT, "Referer": "https://www.raiplay.it/"})
             response.raise_for_status()
             data = response.json()
 
@@ -5221,8 +5744,7 @@ class RaiPlayAZPrograms(SafeScreen):
             self.selectionChanged()
         except Exception as e:
             print("[DEBUG][AZ] Error loading data: {}".format(str(e)))
-            self['info'].setText(
-                _('Error loading A-Z programs: {}').format(str(e)))
+            self['info'].setText(friendly_error(e))
 
     def extract_programs_alternative(self, data):
         """Alternative method to extract programs from JSON"""
@@ -5375,9 +5897,7 @@ class RaiPlayAZPrograms(SafeScreen):
 class RaiPlayNewsCategories(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -5509,10 +6029,9 @@ class RaiPlayNewsCategories(SafeScreen):
 class RaiPlayNewsCategory(SafeScreen):
     def __init__(self, session, name, url, path):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = False
         self.name = name
         self.url = url
@@ -5651,7 +6170,7 @@ class RaiPlayNewsCategory(SafeScreen):
             self.icons = [item["icon"] for item in self.items]
             show_list(self.names, self['text'])
             self['title'].setText(str(self.name) + " Archive")
-            self['info'].setText(_('Select item'))
+            self['info'].setText(_('Choose from the list'))
             self["text"].moveToIndex(0)
             restored = self.restore_state()
             if restored:
@@ -5729,7 +6248,7 @@ class RaiPlayNewsCategory(SafeScreen):
 
             show_list(self.names, self['text'])
             self['title'].setText(response.get("mainThemeName", self.name))
-            self['info'].setText(_('Select item'))
+            self['info'].setText(_('Choose from the list'))
             self["text"].moveToIndex(0)
             restored = self.restore_state()
             if restored:
@@ -5855,7 +6374,7 @@ class RaiPlayNewsCategory(SafeScreen):
                 self.icons = [item["icon"] for item in self.items]
                 show_list(self.names, self['text'])
                 self['title'].setText(main_theme)
-                self['info'].setText(_('Select item'))
+                self['info'].setText(_('Choose from the list'))
                 self["text"].moveToIndex(0)
                 restored = self.restore_state()
                 if restored:
@@ -5955,11 +6474,10 @@ class RaiPlayNewsCategory(SafeScreen):
 class RaiPlayNewsAPIArchive(SafeScreen):
     def __init__(self, session, name, api_payload):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.name = name
         self.api_payload = api_payload
         self.current_page = 1
@@ -6056,7 +6574,7 @@ class RaiPlayNewsAPIArchive(SafeScreen):
                         duration_str))
 
             show_list(self.names, self['text'])
-            self['info'].setText(_('Select item'))
+            self['info'].setText(_('Choose from the list'))
             self["text"].moveToIndex(0)
             self['title'].setText("{} Archive".format(self.name))
             self.selectionChanged()
@@ -6151,9 +6669,7 @@ class RaiPlayNewsAPIArchive(SafeScreen):
 class RaiPlayTG(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -6204,10 +6720,9 @@ class RaiPlayTG(SafeScreen):
 class RaiPlayTGList(SafeScreen):
     def __init__(self, session, channel):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = True
         self.channel = channel
         self.names = []
@@ -6300,7 +6815,7 @@ class RaiPlayTGList(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -6321,6 +6836,8 @@ class RaiPlayTGList(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -6332,7 +6849,7 @@ class RaiPlayTGList(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -6349,11 +6866,10 @@ class RaiPlayTGList(SafeScreen):
 class RaiPlayTGArchive(SafeScreen):
     def __init__(self, session, channel):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.channel = channel
         self.current_page = 1
         self.total_pages = 1
@@ -6477,7 +6993,7 @@ class RaiPlayTGArchive(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -6498,6 +7014,8 @@ class RaiPlayTGArchive(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -6509,7 +7027,7 @@ class RaiPlayTGArchive(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -6526,9 +7044,7 @@ class RaiPlayTGArchive(SafeScreen):
 class RaiPlayTGR(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -6653,11 +7169,10 @@ class RaiPlayTGR(SafeScreen):
 class RaiPlayTGDirectArchive(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = True
+        self.enableBatch()
         self.name = name
         self.url = url
         self.current_page = 1
@@ -6969,7 +7484,7 @@ class RaiPlayTGDirectArchive(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -6984,9 +7499,13 @@ class RaiPlayTGDirectArchive(SafeScreen):
             print("[DEBUG] Menu selection cancelled")
             return
 
-        print(f"[DEBUG] Menu choice: {choice[1]}")
+        # MessageBox(list=...) returns the value string, ChoiceBox a tuple
+        action = choice[1] if isinstance(choice, (tuple, list)) else choice
+        print(f"[DEBUG] Menu choice: {action}")
+        if self.handleBatchAction(action):
+            return
 
-        if choice[1] == "play":
+        if action == "play":
             print("[DEBUG] User selected PLAY")
             # Use content_url if available, otherwise extract from page
             if self.selected_url and self.selected_url.startswith('http'):
@@ -6994,10 +7513,10 @@ class RaiPlayTGDirectArchive(SafeScreen):
             else:
                 self.extractAndPlay(
                     {'title': self.selected_name, 'page_url': self.selected_url})
-        elif choice[1] == "download":
+        elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif choice[1] == "both":
+        elif action == "both":
             print("[DEBUG] User selected BOTH")
             if self.selected_url and self.selected_url.startswith('http'):
                 self.playDirect(self.selected_name, self.selected_url)
@@ -7015,10 +7534,9 @@ class RaiPlayTGDirectArchive(SafeScreen):
 class tgrRai2(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = False
         self.name = name
         self.url = url
@@ -7033,6 +7551,9 @@ class tgrRai2(SafeScreen):
             'info': self.infohelp
         }, -2)
         self.onLayoutFinish.append(self._gotPageLoad)
+
+    def batchUrlOk(self, url):
+        return "relinker" in (url or "")
 
     def _gotPageLoad(self):
         """Parse TGR content from XML"""
@@ -7111,7 +7632,7 @@ class tgrRai2(SafeScreen):
 
             if self.names:
                 show_list(self.names, self['text'])
-                self['info'].setText(_('Select item'))
+                self['info'].setText(_('Choose from the list'))
             else:
                 self['info'].setText(_('No items found'))
 
@@ -7145,10 +7666,9 @@ class tgrRai2(SafeScreen):
 class tgrRai3(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = False
         self.name = name
         self.url = url
@@ -7163,6 +7683,9 @@ class tgrRai3(SafeScreen):
             'info': self.infohelp
         }, -2)
         self.onLayoutFinish.append(self._gotPageLoad)
+
+    def batchUrlOk(self, url):
+        return "relinker" in (url or "") or "video" in (url or "")
 
     def _gotPageLoad(self):
         """Parse nested TGR content"""
@@ -7213,7 +7736,7 @@ class tgrRai3(SafeScreen):
 
             if self.names:
                 show_list(self.names, self['text'])
-                self['info'].setText(_('Select item'))
+                self['info'].setText(_('Choose from the list'))
             else:
                 self['info'].setText(_('No items found'))
 
@@ -7248,10 +7771,9 @@ class tgrRai3(SafeScreen):
 class tgrRai4(SafeScreen):
     def __init__(self, session, name, url):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = True
         self.name = name
         self.url = url
@@ -7351,7 +7873,7 @@ class tgrRai4(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -7372,6 +7894,8 @@ class tgrRai4(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -7383,7 +7907,7 @@ class tgrRai4(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -7400,9 +7924,7 @@ class tgrRai4(SafeScreen):
 class RaiPlaySport(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.navigation_stack = []
@@ -7528,10 +8050,9 @@ class RaiPlaySport(SafeScreen):
 class RaiPlaySportVideos(SafeScreen):
     def __init__(self, session, name, key, dominio, parent=None):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
+        self.enableBatch()
         self.is_video_screen = True
         self.name = name
         self.key = key
@@ -7815,7 +8336,7 @@ class RaiPlaySportVideos(SafeScreen):
             (_("Play"), "play"),
             (_("Download"), "download"),
             (_("Play & Download"), "both")
-        ]
+        ] + self.batchMenuEntries()
 
         self.session.openWithCallback(
             self.menuCallback,
@@ -7836,6 +8357,8 @@ class RaiPlaySportVideos(SafeScreen):
         # MessageBox con lista restituisce direttamente la stringa della scelta
         if isinstance(choice, str):
             action = choice.lower()
+            if self.handleBatchAction(action):
+                return
             print(f"[DEBUG] Menu choice string: {choice}")
         else:
             print(f"[DEBUG] Unexpected choice format: {choice}")
@@ -7847,7 +8370,7 @@ class RaiPlaySportVideos(SafeScreen):
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
-        elif action == "play & download":
+        elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
             self.playDirect(self.selected_name, self.selected_url)
             # Add small delay before starting download
@@ -7864,9 +8387,7 @@ class RaiPlaySportVideos(SafeScreen):
 class RaiPlayPrograms(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -8044,9 +8565,7 @@ class RaiPlaySearch(SafeScreen):
     def __init__(self, session, program_categories):
         self.session = session
         self.program_categories = program_categories
-        skin = join(skin_path, 'settings.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('settings.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         self.names = []
@@ -8384,6 +8903,15 @@ class Playstream2(
                     "[DEBUG][Player] DRM: {}".format(
                         self.license_key is not None))
 
+            # RaiPlay Sound audio (podcastcdn / audiocut .mp3) is served by an
+            # Akamai property that refuses the player's own User-Agent
+            # (GStreamer / exteplayer): pass browser headers to the player.
+            low = self.url.lower()
+            if ("podcastcdn" in low or "audiocut" in low or "raiplaysound" in low) \
+                    and low.startswith("http") and "#" not in self.url:
+                self.url += "#User-Agent={}&Referer=https://www.raiplaysound.it/".format(USER_AGENT)
+                print("[Player] audio stream: browser headers added")
+
             # If Widevine DRM content
             if self.license_key:
                 if not check_widevine_ready():
@@ -8471,7 +8999,7 @@ class Playstream2(
         try:
             print("[DEBUG][ServiceApp] Playing: {}".format(self.url))
 
-            ref = eServiceReference(4097, 0, self.url)
+            ref = eServiceReference(self._service_ref_string(4097))
             ref.setName(self.name)
 
             print("[DEBUG][ServiceApp] ServiceRef: {}".format(ref.toString()))
@@ -8495,8 +9023,7 @@ class Playstream2(
 
             # Format URL for standard playback
             if '://' in self.url:
-                url = self.url.replace(':', '%3a').replace(' ', '%20')
-                ref = "4097:0:1:0:0:0:0:0:0:0:{}".format(url)
+                ref = self._service_ref_string(4097)
             else:
                 ref = self.url
 
@@ -8517,9 +9044,18 @@ class Playstream2(
             print("[DEBUG][Player] {}".format(error_msg))
             self.show_error(error_msg)
 
+    def _service_ref_string(self, servicetype, url=None):
+        """type:flags:stype:... - stype 1 = TV (video), 2 = Radio (audio).
+        Audio-only streams (RaiPlay Sound) are played as radio services."""
+        url = url or self.url
+        low = url.lower()
+        audio = any(k in low for k in (".mp3", ".aac", "podcastcdn", "audiocut", "raiplaysound"))
+        stype = 2 if audio else 1
+        quoted = url.replace(':', '%3a').replace(' ', '%20')
+        return "{}:0:{}:0:0:0:0:0:0:0:{}".format(servicetype, stype, quoted)
+
     def openTest(self, servicetype, url):
-        url = url.replace(':', '%3a').replace(' ', '%20')
-        ref = str(servicetype) + ':0:1:0:0:0:0:0:0:0:' + str(url)
+        ref = self._service_ref_string(servicetype, url)
         print('final reference 2:   ', ref)
         sref = eServiceReference(ref)
         sref.setName(self.name)
@@ -8634,9 +9170,7 @@ class Playstream2(
 class RaiPlayDownloadManagerScreen(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'download.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('download.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
 
@@ -8731,16 +9265,6 @@ class RaiPlayDownloadManagerScreen(SafeScreen):
             for i, item in enumerate(queue):
                 print(
                     f"[DOWNLOAD MANAGER] Item {i}: {item['title']} - {item['status']}")
-                status_icons = {
-                    'queued': '⏳',
-                    'waiting': '⏱️',
-                    'downloading': '⬇️',
-                    'paused': '⏸️',
-                    'completed': '✅',
-                    'error': '❌'
-                }
-
-                icon = status_icons.get(item['status'], '❓')
 
                 # Progress and size info
                 progress_text = " - {}%".format(item['progress']) if item['status'] in [
@@ -8757,8 +9281,9 @@ class RaiPlayDownloadManagerScreen(SafeScreen):
 
                 # Status text
                 status_text = _(item['status'].capitalize())
-                name = "{} {}{}{} [{}]".format(
-                    icon, item['title'], progress_text, size_info, status_text)
+                # status first: long titles are cut on the right
+                name = "  [{}{}{}]   {}".format(
+                    status_text, progress_text, size_info, item['title'])
                 self.names.append(name)
 
         self['text'].setList(self.names)
@@ -8979,9 +9504,7 @@ class RaiPlayDownloadManagerScreen(SafeScreen):
 class RaiPlayInfo(SafeScreen):
     def __init__(self, session):
         self.session = session
-        skin = join(skin_path, 'info.xml')
-        with codecs.open(skin, "r", encoding="utf-8") as f:
-            self.skin = f.read()
+        self.skin = SKIN.load('info.xml')
         SafeScreen.__init__(self, session)
         self.is_video_screen = False
         name = _('WELCOME TO RAI PLAY PLUGINS BY LULULLA')
