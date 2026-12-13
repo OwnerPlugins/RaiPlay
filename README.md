@@ -1,7 +1,7 @@
 <h1 align="center">📺 RaiPlay for Enigma2</h1>
 
 <p align="center">
-  <a href="https://github.com/OwnerPlugins/RaiPlay"><img src="https://img.shields.io/badge/Version-2.0-blue.svg" alt="Version 2.0"></a>
+  <a href="https://github.com/OwnerPlugins/RaiPlay"><img src="https://img.shields.io/badge/Version-2.1-blue.svg" alt="Version 2.1"></a>
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img src="https://img.shields.io/badge/License-CC_BY_NC_SA_4.0-lightgrey.svg" alt="License"></a>
   <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.x-yellow.svg" alt="Python 3"></a>
   <a href="https://github.com/OwnerPlugins/RaiPlay/actions/workflows/pylint.yml"><img src="https://github.com/OwnerPlugins/RaiPlay/actions/workflows/pylint.yml/badge.svg" alt="pylint"></a>
@@ -21,6 +21,13 @@ Replay TV, On Demand (series, films, programs), TG / TGR / RaiNews, Rai Sport
 and the **RaiPlay Sound** radio catalogue.
 
 ---
+
+## What's new in 2.1
+
+- Player: the radio service type (`4097:0:2`) is used only for radio
+  (Live Radio and RaiPlay Sound / radio episodes); every other stream is
+  video and starts as `4097:0:1`. The type is set by the screen that opens
+  the player, no longer guessed from the URL.
 
 ## What's new in 2.0
 

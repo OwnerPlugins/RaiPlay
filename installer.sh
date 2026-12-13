@@ -1,6 +1,6 @@
 #!/bin/bash
 
-version='2.0'
+version='2.1'
 changelog='\nAdd Download Manager - Notify message download'
 
 TMPPATH=/tmp/RaiPlay-install

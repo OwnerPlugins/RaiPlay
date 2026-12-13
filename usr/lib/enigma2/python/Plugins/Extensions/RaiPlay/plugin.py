@@ -4,7 +4,7 @@
 #########################################################
 #                                                       #
 #  Rai Play View Plugin                                 #
-#  Version: 2.0                                         #
+#  Version: 2.1                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #
@@ -1445,8 +1445,12 @@ class SafeScreen(Screen):
                 MessageBox.TYPE_ERROR,
                 timeout=5)
 
-    def playDirect(self, name, url):
-        """Direct playback with provided URL."""
+    def playDirect(self, name, url, is_radio=False):
+        """Direct playback with provided URL.
+
+        is_radio=True only for radio (live radio, RaiPlay Sound episodes):
+        the player then uses a radio service reference (4097:0:2).
+        Everything else is video (4097:0:1)."""
         try:
             print(f"[DEBUG] playDirect called: {name}")
             print(f"[DEBUG] Original URL: {url}")
@@ -1467,7 +1471,7 @@ class SafeScreen(Screen):
                 pass
 
             print(f"[DEBUG] Opening Playstream2 with: {safe_name}")
-            self.session.open(Playstream2, safe_name, url)
+            self.session.open(Playstream2, safe_name, url, is_radio=is_radio)
 
         except Exception as e:
             print(f'[ERROR] playing direct: {str(e)}')
@@ -3693,13 +3697,13 @@ class RaiPlayLiveRadio(SafeScreen):
 
         if action == "play":
             print("[DEBUG] User selected PLAY")
-            self.playDirect(self.selected_name, self.selected_url)
+            self.playDirect(self.selected_name, self.selected_url, is_radio=True)
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
         elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
-            self.playDirect(self.selected_name, self.selected_url)
+            self.playDirect(self.selected_name, self.selected_url, is_radio=True)
             # Add small delay before starting download
             timer = eTimer()
             timer.callback.append(
@@ -5061,7 +5065,8 @@ class RaiPlayOnDemandProgram(SafeScreen):
                 safe_name = str(safe_name).encode(
                     "utf-8", errors="ignore").decode("utf-8")
 
-            self.playDirect(safe_name, item["url"])
+            self.playDirect(safe_name, item["url"],
+                            is_radio=(item["type"] == "audio"))
         else:
             self.session.open(RaiPlayContentSet, item["name"], item["url"])
 
@@ -8893,13 +8898,14 @@ class Playstream2(
     ALLOW_SUSPEND = True
     screen_timeout = 5000
 
-    def __init__(self, session, name, url):
+    def __init__(self, session, name, url, is_radio=False):
         Screen.__init__(self, session)
         self.session = session
         self.skinName = 'MoviePlayer'
         self.api = RaiPlayAPI()
         self.name = name
         self.url = url
+        self.is_radio = bool(is_radio)
         self.state = self.STATE_PLAYING
         self.allowPiP = False
         self.service = None
@@ -9099,18 +9105,13 @@ class Playstream2(
             self.show_error(error_msg)
 
     def _service_ref_string(self, servicetype, url=None):
-        """type:flags:stype:... - stype 1 = TV (video), 2 = Radio (audio).
-        Audio-only streams (RaiPlay Sound) are played as radio services."""
+        """type:flags:stype:... stype 1 = TV (video), 2 = Radio.
+
+        The screen that opens the player says what it is (is_radio):
+        only radio is started as 4097:0:2, every other stream is video
+        and uses 4097:0:1, as in all Enigma2 players."""
         url = url or self.url
-        low = url.lower()
-        audio = any(
-            k in low for k in (
-                ".mp3",
-                ".aac",
-                "podcastcdn",
-                "audiocut",
-                "raiplaysound"))
-        stype = 2 if audio else 1
+        stype = 2 if self.is_radio else 1
         quoted = url.replace(':', '%3a').replace(' ', '%20')
         return "{}:0:{}:0:0:0:0:0:0:0:{}".format(servicetype, stype, quoted)
 
