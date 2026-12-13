@@ -3697,13 +3697,19 @@ class RaiPlayLiveRadio(SafeScreen):
 
         if action == "play":
             print("[DEBUG] User selected PLAY")
-            self.playDirect(self.selected_name, self.selected_url, is_radio=True)
+            self.playDirect(
+                self.selected_name,
+                self.selected_url,
+                is_radio=True)
         elif action == "download":
             print("[DEBUG] User selected DOWNLOAD")
             self.addToDownloadQueue(self.selected_name, self.selected_url)
         elif action in ("both", "play & download"):
             print("[DEBUG] User selected BOTH")
-            self.playDirect(self.selected_name, self.selected_url, is_radio=True)
+            self.playDirect(
+                self.selected_name,
+                self.selected_url,
+                is_radio=True)
             # Add small delay before starting download
             timer = eTimer()
             timer.callback.append(
