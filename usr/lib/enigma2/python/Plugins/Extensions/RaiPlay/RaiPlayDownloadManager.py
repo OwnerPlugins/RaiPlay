@@ -21,7 +21,7 @@ from . import _
 #########################################################
 #                                                       #
 #  Rai Play Download Manager Module                     #
-#  Version: 2.0                                         #
+#  Version: 2.1                                         #
 #  Created by Lululla                                   #
 #  License: CC BY-NC-SA 4.0                             #
 #  https://creativecommons.org/licenses/by-nc-sa/4.0/   #
