@@ -378,7 +378,7 @@ msgid "Pagination not supported for this archive"
 msgstr "Paginación no compatible con este archivo"
 
 msgid "Play"
-msgstr "Jugar"
+msgstr "Reproducir"
 
 msgid "Play & Download"
 msgstr "Jugar y descargar"
