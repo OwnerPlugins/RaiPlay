@@ -180,7 +180,7 @@ msgid "Found {0} programs for: {1}"
 msgstr "Foram encontrados {0} programas para: {1}"
 
 msgid "Free Space: {free} of {total}"
-msgstr "Espaço Livre: {livre} de {total}"
+msgstr "Espaço Livre: {free} de {total}"
 
 msgid "Games & Quizzes"
 msgstr "Jogos e questionários"
@@ -552,8 +552,6 @@ msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
 msgstr ""
-"Total: {total} | Ativo: {ativo} | Na fila: {na fila} | Concluído: "
-"{concluído} | Erros: {erros}"
 
 msgid "Travel & Adventure"
 msgstr "Viagens e Aventura"

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='2.2'
-changelog='- Popup when a new version is available'
+version='2.3'
+changelog='- Fixed crash in some languages caused by broken translations'
 
 TMPPATH=/tmp/RaiPlay-install
 FILEPATH=/tmp/RaiPlay-main.tar.gz

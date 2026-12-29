@@ -183,7 +183,7 @@ msgid "Found {0} programs for: {1}"
 msgstr "{0} programma's gevonden voor: {1}"
 
 msgid "Free Space: {free} of {total}"
-msgstr "Vrije ruimte: {gratis} van {totaal}"
+msgstr ""
 
 msgid "Games & Quizzes"
 msgstr "Spellen en quizzen"
@@ -555,8 +555,6 @@ msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
 msgstr ""
-"Totaal: {totaal} | Actief: {actief} | In wachtrij: {in wachtrij geplaatst} |"
-" Voltooid: {voltooid} | Fouten: {fouten}"
 
 msgid "Travel & Adventure"
 msgstr "Reizen en avontuur"

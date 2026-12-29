@@ -7,11 +7,12 @@ __author__ = "Lululla"
 __email__ = "ekekaz@gmail.com"
 __copyright__ = "Copyright (c) 2024 Lululla"
 __license__ = "GPL-v2"
-__version__ = "2.2"
+__version__ = "2.3"
 
 from Components.Language import language
 from Tools.Directories import resolveFilename, SCOPE_PLUGINS
 import gettext
+from .safe_text import checked
 
 PluginLanguageDomain = 'RaiPlay'
 PluginLanguagePath = 'Extensions/RaiPlay/locale'
@@ -36,7 +37,7 @@ def localeInit():
 def _(txt):
     translated = gettext.dgettext(PluginLanguageDomain, txt)
     if translated:
-        return translated
+        return checked(txt, translated)
     return gettext.gettext(txt)
 
 

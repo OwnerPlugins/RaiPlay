@@ -550,7 +550,7 @@ msgstr "测试下载失败"
 msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
-msgstr "总计：{总计} |活动：{活动} |已排队：{已排队} |已完成：{已完成}|错误：{错误}"
+msgstr ""
 
 msgid "Travel & Adventure"
 msgstr "旅行与冒险"
