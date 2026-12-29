@@ -96,6 +96,7 @@ from . import _, __version__
 from . import Utils
 from .RaiPlayDownloadManager import RaiPlayDownloadManager
 from .HybridSkin import HybridSkin
+from .updater import UpdateNotifier
 from .lib.helpers.helper import Helper
 from .lib.html_conv import html_unescape
 
@@ -637,6 +638,9 @@ class RaiPlaySettings(ConfigListScreen, Screen):
             (_("Debug log"),
              config.plugins.raiplay.debug,
              _("Write debug messages to the log (telnet). Keep it off unless needed.")),
+            (_("Notify new versions"),
+             config.plugins.raiplay_update.notify,
+             _("Show a popup when a new version of the plugin is available.")),
         ]
         ConfigListScreen.__init__(
             self, [getConfigListEntry(t, c) for t, c, _d in self.entries],
@@ -3241,6 +3245,7 @@ class RaiPlayMain(SafeScreen):
             'info': self.infohelp
         }, -2)
         self.onLayoutFinish.append(self._gotPageLoad)
+        self.onLayoutFinish.append(UpdateNotifier(self).start)
 
     def _gotPageLoad(self):
         """Load main categories and prepare UI."""
