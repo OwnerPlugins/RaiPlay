@@ -179,7 +179,7 @@ msgid "Found {0} programs for: {1}"
 msgstr "{0} برنامه برای: {1} پیدا شد"
 
 msgid "Free Space: {free} of {total}"
-msgstr "فضای آزاد: {رایگان} از {total}"
+msgstr "فضای آزاد: {free} از {total}"
 
 msgid "Games & Quizzes"
 msgstr "بازی ها و آزمون ها"
@@ -551,8 +551,6 @@ msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
 msgstr ""
-"مجموع: {total} | فعال: {فعال} | در صف: {در صف} | تکمیل شد: {تکمیل} | خطاها: "
-"{errors}"
 
 msgid "Travel & Adventure"
 msgstr "سفر و ماجراجویی"

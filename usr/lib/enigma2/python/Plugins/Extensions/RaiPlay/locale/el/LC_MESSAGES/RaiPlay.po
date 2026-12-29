@@ -556,8 +556,6 @@ msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
 msgstr ""
-"Σύνολο: {σύνολο} | Ενεργός: {ενεργός} | Σε ουρά: {ουρά} | Ολοκληρώθηκε: "
-"{ολοκληρώθηκε} | Σφάλματα: {errors}"
 
 msgid "Travel & Adventure"
 msgstr "Ταξίδια & Περιπέτεια"

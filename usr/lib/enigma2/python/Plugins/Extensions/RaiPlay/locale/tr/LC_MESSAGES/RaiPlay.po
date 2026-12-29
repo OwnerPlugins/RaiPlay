@@ -552,8 +552,6 @@ msgid ""
 "Total: {total} | Active: {active} | Queued: {queued} | Completed: "
 "{completed} | Errors: {errors}"
 msgstr ""
-"Toplam: {toplam} | Aktif: {aktif} | Sıraya alındı: {sıraya alındı} | "
-"Tamamlandı: {tamamlandı} | Hatalar: {hatalar}"
 
 msgid "Travel & Adventure"
 msgstr "Seyahat ve Macera"
