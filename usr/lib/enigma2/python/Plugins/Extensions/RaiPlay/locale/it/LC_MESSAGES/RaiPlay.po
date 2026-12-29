@@ -451,7 +451,7 @@ msgid "Replay TV"
 msgstr "Replay TV"
 
 msgid "Search"
-msgstr "Ricerca"
+msgstr "Cerca"
 
 msgid "Search error. Please try again."
 msgstr "Errore di ricerca. Riprova."

@@ -42,7 +42,7 @@ msgid "Archive URL not found"
 msgstr "Nie znaleziono adresu URL archiwum"
 
 msgid "Back"
-msgstr "Z powrotem"
+msgstr "Wstecz"
 
 msgid "Barry Allen"
 msgstr "Barry'ego Allena"
@@ -378,7 +378,7 @@ msgid "Pagination not supported for this archive"
 msgstr "W tym archiwum nie jest obsługiwana paginacja"
 
 msgid "Play"
-msgstr "Grać"
+msgstr "Odtwórz"
 
 msgid "Play & Download"
 msgstr "Graj i pobieraj"

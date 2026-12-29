@@ -42,7 +42,7 @@ msgid "Archive URL not found"
 msgstr "Archief-URL niet gevonden"
 
 msgid "Back"
-msgstr "Rug"
+msgstr "Terug"
 
 msgid "Barry Allen"
 msgstr "Barry Allen"
@@ -84,7 +84,7 @@ msgid "Download Manager"
 msgstr "Beheerder downloaden"
 
 msgid "Download removed: {str(item['title'])}"
-msgstr "Download verwijderd: {str(item['titel'])}"
+msgstr "Download verwijderd: {str(item['title'])}"
 
 msgid "Download started: {}"
 msgstr "Downloaden gestart: {}"
@@ -381,7 +381,7 @@ msgid "Pagination not supported for this archive"
 msgstr "Paginering wordt niet ondersteund voor dit archief"
 
 msgid "Play"
-msgstr "Toneelstuk"
+msgstr "Afspelen"
 
 msgid "Play & Download"
 msgstr "Spelen en downloaden"
@@ -453,7 +453,7 @@ msgid "Replay TV"
 msgstr "Televisie opnieuw afspelen"
 
 msgid "Search"
-msgstr "Zoekopdracht"
+msgstr "Zoeken"
 
 msgid "Search error. Please try again."
 msgstr "Zoekfout. Probeer het opnieuw."
