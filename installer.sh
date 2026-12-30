@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='2.3'
-changelog='- Fixed crash in some languages caused by broken translations'
+version='2.4'
+changelog='- Fixed: the plugin did not start on images without python3-chardet'
 
 TMPPATH=/tmp/RaiPlay-install
 FILEPATH=/tmp/RaiPlay-main.tar.gz

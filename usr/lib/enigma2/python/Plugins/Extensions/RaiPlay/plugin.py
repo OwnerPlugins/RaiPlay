@@ -36,7 +36,6 @@ __author__ = "Lululla"
 
 # ======================== IMPORTS ========================
 from .logger import print  # noqa: A004 - log only if debug is on
-import chardet
 import html as _html
 import sys
 import threading
@@ -50,6 +49,11 @@ from re import DOTALL, findall, match, search
 from urllib.parse import parse_qs, urljoin, urlparse, urlencode, urlunparse
 
 import requests
+
+try:
+    import chardet
+except ImportError:  # not on every image, and not needed
+    chardet = None
 
 from Components.ActionMap import ActionMap
 from Components.Label import Label
@@ -296,7 +300,8 @@ def fake_detect(data):
     return {"encoding": "utf-8", "confidence": 1.0}
 
 
-chardet.detect = fake_detect
+if chardet:
+    chardet.detect = fake_detect
 
 
 def debug_log(message):
