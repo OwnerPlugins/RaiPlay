@@ -618,8 +618,6 @@ def show_list(data, listas, marks=None):
         mark = marks[i] if marks and i < len(marks) else None
         plist.append(RaiPlaySetListEntry(str(line), mark))
     listas.setList(plist)
-    if hasattr(listas, 'instance') and listas.instance is not None:
-        listas.instance.invalidate()
 
 
 class RaiPlaySettings(ConfigListScreen, Screen):
@@ -760,12 +758,8 @@ class SafeScreen(Screen):
             print("[DEBUG]Poster dimensions: " + str(self.poster_width) +
                   "x" + str(self.poster_height))
 
-            try:
-                self.picload.PictureData.get().append(self.setPoster)
-            except BaseException:
-                self.picload_conn = self.picload.PictureData.connect(
-                    self.setPoster)
-
+            # hidden until the first picture: see decodeImage
+            self['poster'].hide()
             self.screen_ready = True
         except Exception as e:
             print("[ERROR] initializing picload: " + str(e))
@@ -794,14 +788,6 @@ class SafeScreen(Screen):
             # You may want to handle/log the exception here
             print("[ERROR] in firstSelection:", str(e))
             pass
-
-    def updateUI(self):
-        """Force UI to update"""
-        if self['text'].instance:
-            self['text'].instance.invalidate()
-
-        if self.instance:
-            self.instance.invalidate()
 
     def onLayoutFinished(self):
         """Called when the layout of the screen has finished; updates poster size."""
@@ -920,8 +906,8 @@ class SafeScreen(Screen):
         /tmp/raiplay_posters. Only the latest request is displayed, so
         fast scrolling never shows a stale picture.
         """
-        if self.closing:
-            return
+        if self.closing or getattr(self, "poster_width", 2) < 2:
+            return    # closing, or a skin without the poster
         try:
             self.ensure_icons_list()
             idx = self["text"].getSelectionIndex()
@@ -969,24 +955,27 @@ class SafeScreen(Screen):
                 print("[ERROR] decoding image:", e)
 
     def decodeImage(self, png):
-        """Decode and display the downloaded image."""
-        self["poster"].hide()
-        if exists(png):
-            size = self['poster'].instance.size()
-            self.picload = ePicLoad()
-            self.scale = AVSwitch().getFramebufferScale()
-            self.picload.setPara(
-                [size.width(), size.height(), self.scale[0], self.scale[1], 1, 1, '#00000000'])
-            if exists('/var/lib/dpkg/status'):
-                self.picload.startDecode(png, False)
-            else:
-                self.picload.startDecode(png, 0, 0, False)
-            ptr = self.picload.getData()
-            if ptr is not None:
-                self['poster'].instance.setPixmap(ptr)
-                self['poster'].show()
+        """Decode and display a picture, drawn once and only if it changes."""
+        if not exists(png):
+            self.setFallbackPoster()
             return
+        if png == getattr(self, "_poster_shown", None):
+            return
+        size = self['poster'].instance.size()
+        self.picload = ePicLoad()
+        self.scale = AVSwitch().getFramebufferScale()
+        self.picload.setPara(
+            [size.width(), size.height(), self.scale[0], self.scale[1], 1, 1, '#00000000'])
+        if exists('/var/lib/dpkg/status'):
+            self.picload.startDecode(png, False)
         else:
+            self.picload.startDecode(png, 0, 0, False)
+        ptr = self.picload.getData()
+        if ptr is not None:
+            self._poster_shown = png
+            self['poster'].instance.setPixmap(ptr)
+            self['poster'].show()
+        elif png != DEFAULT_ICON:
             self.setFallbackPoster()
 
     def downloadError(self, error=""):
@@ -1001,25 +990,13 @@ class SafeScreen(Screen):
             self.setFallbackPoster()
 
     def setFallbackPoster(self):
-        """Display a default poster when image loading fails."""
+        """Display the default poster when there is no image."""
+        if not exists(DEFAULT_ICON):
+            return
         try:
-            self.picload.setPara((
-                self.poster_width,
-                self.poster_height,
-                0,              # scale X (0 = no scale on framebuffer)
-                1,              # aspect ratio (1 = keep aspect ratio)
-                True,           # resize to fit poster
-                1,              # keep aspect ratio
-                "#00000000"     # transparent background
-            ))
-            self.picload.startDecode(DEFAULT_ICON)
+            self.decodeImage(DEFAULT_ICON)
         except Exception as e:
-            print("[ERROR] setFallbackPoster failed in picload:", e)
-            try:
-                self["poster"].instance.setPixmapFromFile(DEFAULT_ICON)
-                self['poster'].show()
-            except Exception as e2:
-                print("[ERROR] setFallbackPoster failed setting pixmap:", e2)
+            print("[ERROR] setFallbackPoster failed:", e)
 
     def getFullImagePath(self, path):
         """Return the full path for local images or return default URL."""
@@ -1502,10 +1479,6 @@ class SafeScreen(Screen):
         self.closing = True
         print("[DEBUG][SafeScreen] Cleaning up " + self.__class__.__name__)
         try:
-            # Add explicit cleanup of UI elements
-            if 'text' in self:
-                self['text'].setList([])
-
             # Clear data lists
             for attr in [
                     'videos',
@@ -3236,7 +3209,6 @@ class RaiPlayMain(SafeScreen):
         self.program_categories = []
         self.categories_loaded = False
 
-        self.loading_counter = 0
         self.loading_timer = eTimer()
 
         self.loading_timer.callback.append(self.update_loading_status)
@@ -3291,7 +3263,7 @@ class RaiPlayMain(SafeScreen):
         self.icons = [icon for x, y, icon in categories]
 
         show_list(self.names, self['text'])
-        self['info'].setText(_('Initializing...'))
+        self['info'].setText(_('Loading program data'))
         self.loading_timer.start(1000, True)
 
         threading.Thread(target=self.load_program_categories).start()
@@ -3378,21 +3350,13 @@ class RaiPlayMain(SafeScreen):
             "raiplay"}
 
     def update_loading_status(self):
-        """Update loading status with minimal operations"""
-        self.loading_counter = (self.loading_counter + 1) % 4
-        dots = '.' * self.loading_counter
-
+        """Wait for the categories; the text is drawn once, not at every step"""
+        if self.closing:
+            return
         if self.categories_loaded:
-            status = _('Loading complete! Select an option')
-            self.loading_timer.stop()
+            self['info'].setText(_('Loading complete! Select an option'))
         else:
-            status = _('Loading program data') + dots
-
-        self['info'].setText(status)
-
-        # Only restart timer if still loading
-        if not self.categories_loaded:
-            self.loading_timer.start(300, True)  # Reduced interval
+            self.loading_timer.start(500, True)
 
     def okRun(self):
         if not self.names:
@@ -8075,8 +8039,6 @@ class RaiPlaySport(SafeScreen):
         self.selectionChanged()
         self.updatePoster()
 
-        self.updateUI()
-
     def loadVideos(self, category, subcategory=None):
         dominio = "RaiNews|Category-6dd7493b-f116-45de-af11-7d28a3f33dd2"
         key = subcategory['key'] if subcategory else category['key']
@@ -8099,7 +8061,6 @@ class RaiPlaySport(SafeScreen):
         if self.current_level == "categories":
             category = self.categories[idx]
             self.loadSubcategories(category)
-            self.updateUI()
 
         elif self.current_level == "subcategories":
             subcategory = self.subcategories[idx]
@@ -8165,6 +8126,8 @@ class RaiPlaySportVideos(SafeScreen):
             unique_videos = []  # List for unique videos
 
             while page < max_pages:
+                if getattr(self, "closing", True):
+                    return
                 videos = self.api.get_sport_videos_page(
                     self.key,
                     page,
@@ -8191,11 +8154,6 @@ class RaiPlaySportVideos(SafeScreen):
                 page += 1
                 time.sleep(0.1)
 
-                self['title'].setText(
-                    "Loading all videos... Please wait - " +
-                    _("Page with duplicate") +
-                    " " +
-                    str(page))
             print("[DEBUG][Sport] Total unique videos: " +
                   str(len(unique_videos)))
 
@@ -8216,8 +8174,10 @@ class RaiPlaySportVideos(SafeScreen):
             self.total_pages = (len(self.all_videos) +
                                 self.page_size - 1) // self.page_size
 
-            # Show the first page
-            self.showCurrentPage()
+            # Show the first page (on the main thread: it draws)
+            if not getattr(self, "closing", True):
+                from twisted.internet import reactor
+                reactor.callFromThread(self._showLoaded)
         except Exception as e:
             print("[DEBUG][Sport] Error loading videos: " + str(e))
             self.session.open(
@@ -8228,6 +8188,10 @@ class RaiPlaySportVideos(SafeScreen):
             )
         finally:
             self.loading = False
+
+    def _showLoaded(self):
+        if not getattr(self, "closing", True):
+            self.showCurrentPage()
 
     def showCurrentPage(self):
         """Show ONLY the videos of the current page"""
@@ -9363,7 +9327,10 @@ class RaiPlayDownloadManagerScreen(SafeScreen):
                     status_text, progress_text, size_info, item['title'])
                 self.names.append(name)
 
-        self['text'].setList(self.names)
+        # every 5 seconds: draw the list only when something changed
+        if self.names != getattr(self, '_shown_names', None):
+            self._shown_names = self.names
+            self['text'].setList(self.names)
         self.updateStatusInfo()
         self.updateButtons()
 

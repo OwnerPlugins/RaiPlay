@@ -45,8 +45,8 @@ class SimpleNotifyWidget(Screen):
     """Simple notification widget for Enigma2 plugins"""
 
     skin = """
-    <screen name="SimpleNotifyWidget" position="center,30" zPosition="10" size="600,80" title=" " backgroundColor="#201F1F1F" flags="wfNoBorder">
-        <widget name="notification_text" font="Regular;20" position="5,5" zPosition="2" valign="center" halign="center" size="585,70" foregroundColor="#00FF00" backgroundColor="#201F1F1F" transparent="1" />
+    <screen name="SimpleNotifyWidget" position="center,30" zPosition="10" size="600,80" title=" " backgroundColor="#001F1F1F" flags="wfNoBorder">
+        <widget name="notification_text" font="Regular;20" position="5,5" zPosition="2" valign="center" halign="center" size="585,70" foregroundColor="#00FF00" backgroundColor="#001F1F1F" transparent="0" />
     </screen>"""
 
     def __init__(self, session):

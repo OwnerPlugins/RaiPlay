@@ -1,7 +1,7 @@
 #!/bin/bash
 
-version='2.4'
-changelog='- Fixed: the plugin did not start on images without python3-chardet'
+version='2.5'
+changelog='- Flickering removed in all screens (start, lists, posters, Download Manager)'
 
 TMPPATH=/tmp/RaiPlay-install
 FILEPATH=/tmp/RaiPlay-main.tar.gz
